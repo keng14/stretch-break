@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6f5e">
 <title>Stretch Break</title>
-<meta name="claude:search" content="A bilingual Thai and English stretch break timer for desk workers. Set a reminder interval, then follow a softly lit 3D figure demonstrating of neck, back and wrist stretches with a countdown, sound and simple daily stats. Similar to a break reminder or office exercise app.">
+<meta name="claude:search" content="A bilingual Thai and English stretch break timer for desk workers. Set a reminder interval, then follow a softly lit 3D figure in a small office scene demonstrating of neck, back and wrist stretches with a countdown, sound, daily medals and a calendar of past days. Similar to a break reminder or office exercise app.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -41,6 +41,7 @@ button:active{transform:scale(.97)}
 button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:0 8px 20px -10px var(--accent)}
 button.pri:hover{filter:brightness(1.06)}
 button.ghost{background:transparent;box-shadow:none}
+button:disabled{opacity:.35;cursor:default}
 :is(button,input,a):focus-visible{outline:3px solid var(--clay);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 .big{font-size:1.15rem;min-height:60px}
@@ -84,10 +85,9 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
 .stat span{font-size:.9rem;color:var(--muted)}
 .label{font-size:.9rem;color:var(--muted);font-weight:500}
 @media (min-width:900px){
-  #s-main main{max-width:1040px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}
+  #s-main main{max-width:1100px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-content:start;align-items:start}
   #s-main header.top{grid-column:1/-1}
-  #s-main .hero{grid-row:2/4}
-  #s-main .settings,#s-main .hero~.card{align-self:start}
+  .hero{position:sticky;top:16px}
   .stage{height:420px}
 }
 /* player */
@@ -123,6 +123,33 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
 @keyframes bend{0%,100%{transform:rotate(0)}35%,75%{transform:rotate(55deg)}}
 @keyframes fist{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
 @keyframes fist2{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+.side-col{display:flex;flex-direction:column;gap:16px}
+.medal{width:56px;height:56px;flex:none}
+.m-gold{color:#e9b53c}.m-silver{color:#b9c2c9}.m-bronze{color:#c98552}.m-none{color:var(--line)}
+.today-medal{display:flex;gap:14px;align-items:center}
+.today-medal>div{flex:1;display:flex;flex-direction:column;gap:6px}
+.today-medal b{font-size:1.1rem}
+.today-medal span{font-size:.92rem;color:var(--muted)}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.shelf{display:flex;justify-content:space-around;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.shelf div{display:flex;align-items:center;gap:6px;font-weight:600;font-variant-numeric:tabular-nums}
+.shelf .medal{width:30px;height:30px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head button{min-height:44px;width:44px;padding:0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-grid .wd{font-size:.78rem;color:var(--muted);padding-bottom:4px}
+.cal-grid .d{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.85rem;font-variant-numeric:tabular-nums;position:relative;background:var(--bg)}
+.cal-grid .d .medal{width:58%;height:58%}
+.cal-grid .d.has span{position:absolute;top:3px;left:6px;font-size:.68rem;color:var(--muted)}
+.cal-grid .d.today{outline:2px solid var(--accent);outline-offset:-2px}
+.cal-grid .d.future{opacity:.4}
+.cal-grid .d.pad{background:none}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-size:.85rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:4px}.legend .medal{width:22px;height:22px}
+.medal-pop{position:absolute;inset:0;display:none;place-items:center;z-index:2;pointer-events:none;border-radius:var(--r);background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.medal-pop.on{display:grid}
+.medal-pop .medal{width:min(38vw,170px);height:min(38vw,170px);filter:drop-shadow(0 14px 24px rgb(0 0 0/.25));animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-25deg);opacity:0}}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .p-ctrl{position:sticky;bottom:0;display:flex;flex-direction:column;gap:10px;padding:14px 0 max(4px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%)}
 @media (max-width:420px){header.top .txt{display:none}header.top button{padding:6px 11px}.big{min-height:56px}.p-info .ring{width:84px;height:84px}}
@@ -147,6 +174,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 64 64"><path d="M20 4h10l6 18-8 4zM44 4H34l-6 18 8 4z" fill="#2f6f5e" opacity=".9"/><path d="M30 4h4l-2 8z" fill="#fff" opacity=".5"/><circle cx="32" cy="40" r="19" fill="currentColor"/><circle cx="32" cy="40" r="19" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/><circle cx="32" cy="40" r="13.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><path d="M32 31l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9z" fill="#fff" fill-opacity=".75"/><ellipse cx="25" cy="32" rx="5" ry="2.5" fill="#fff" opacity=".35" transform="rotate(-35 25 32)"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -191,29 +221,46 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <button id="btn-now"><svg class="i"><use href="#i-zap"/></svg><span data-t="now"></span></button>
     </div>
   </div>
+  <div class="side-col">
   <div class="card settings">
     <span class="label" data-t="every"></span>
     <div class="seg" id="seg">
       <button data-min="30" aria-pressed="false">30</button>
       <button data-min="45" aria-pressed="false">45</button>
       <button data-min="60" aria-pressed="false">60</button>
-      <input type="number" id="interval" min="1" max="240" inputmode="numeric" aria-label="minutes">
+      <input type="number" id="interval" min="1" max="240" inputmode="numeric" data-ph="other" data-al="otherLabel">
     </div>
     <label class="switch"><span data-t="sound"></span><input type="checkbox" id="sound" role="switch"></label>
     <button id="btn-full"><svg class="i"><use href="#i-list"/></svg><span data-t="full"></span></button>
   </div>
   <div class="card">
-    <div class="stats">
+    <div class="today-medal">
+      <svg class="medal m-none" id="medal-today" aria-hidden="true"><use href="#i-medal"/></svg>
+      <div><b id="medal-name"></b><span id="medal-next"></span><div class="bar"><i id="medal-bar"></i></div></div>
+    </div>
+    <div class="stats3">
       <div class="stat"><b id="st-today">0</b><span data-t="today"></span></div>
       <div class="stat"><b id="st-week">0</b><span data-t="week"></span></div>
+      <div class="stat"><b id="st-streak">0</b><span data-t="streak"></span></div>
     </div>
+    <div class="shelf" id="shelf"></div>
+  </div>
+  <div class="card">
+    <div class="cal-head">
+      <button class="ghost" id="cal-prev" data-al="prevMonth"><svg class="i"><use href="#i-left"/></svg></button>
+      <h2 id="cal-title"></h2>
+      <button class="ghost" id="cal-next" data-al="nextMonth"><svg class="i"><use href="#i-right"/></svg></button>
+    </div>
+    <div class="cal-grid" id="cal"></div>
+    <div class="legend" id="legend"></div>
+  </div>
   </div>
 </main></section>
 
 <!-- Player overlay -->
 <div id="player" role="dialog" aria-modal="true" aria-labelledby="p-name"><main>
   <div class="p-top"><span class="p-count" id="p-count"></span><div class="bar"><i id="p-prog"></i></div></div>
-  <div id="p-fig"><span class="side" id="p-side"></span></div>
+  <div id="p-fig"><span class="side" id="p-side"></span><div class="medal-pop" id="p-medal"><svg class="medal" aria-hidden="true"><use href="#i-medal"/></svg></div></div>
   <div class="p-info">
     <h1 id="p-name"></h1>
     <p id="p-desc" class="muted"></p>
@@ -241,7 +288,10 @@ const T = {
     howGo:'เข้าใจแล้ว เริ่มเลย',help:'วิธีใช้',langSwitch:'EN',
     start:'เริ่ม',pauseT:'หยุดชั่วคราว',resume:'ทำต่อ',now:'ยืดตอนนี้เลย (3 ท่า)',
     every:'เตือนทุก',min:'นาที',sound:'เสียงเตือน',full:'ทำครบ 9 ท่า (ราว 4 นาที)',
-    today:'ครั้งวันนี้',week:'ครั้งใน 7 วัน',
+    today:'ครั้งวันนี้',week:'ครั้งใน 7 วัน',streak:'วันติดกัน',other:'อื่นๆ',otherLabel:'กำหนดนาทีเอง',
+    gold:'เหรียญทอง',silver:'เหรียญเงิน',bronze:'เหรียญทองแดง',noMedal:'ยังไม่มีเหรียญวันนี้',
+    nextMedal:'อีก {n} รอบ ได้{m}',maxMedal:'ได้เหรียญสูงสุดของวันนี้แล้ว',got:'ได้{m}วันนี้!',
+    tierRule:'{n}+ รอบ',prevMonth:'เดือนก่อน',nextMonth:'เดือนถัดไป',dayInfo:'{d}: {n} รอบ',
     stOff:'ยังไม่ได้เริ่ม',stOn:'ยืดรอบถัดไปใน',stPaused:'หยุดไว้',
     pause:'หยุด',cont:'ต่อ',skip:'ข้ามท่า',stop:'จบ',
     of:'ท่า {a} จาก {b}',left:'ข้างซ้าย',right:'ข้างขวา',done:'เยี่ยมมาก!',
@@ -255,7 +305,10 @@ const T = {
     howGo:'Got it, let’s go',help:'How to',langSwitch:'ไทย',
     start:'Start',pauseT:'Pause',resume:'Resume',now:'Stretch now (3 poses)',
     every:'Remind every',min:'min',sound:'Sound',full:'Full set, 9 poses (~4 min)',
-    today:'today',week:'last 7 days',
+    today:'today',week:'last 7 days',streak:'day streak',other:'Other',otherLabel:'Custom minutes',
+    gold:'Gold medal',silver:'Silver medal',bronze:'Bronze medal',noMedal:'No medal yet today',
+    nextMedal:'{n} more for {m}',maxMedal:'Top medal earned today',got:'You earned a {m} today!',
+    tierRule:'{n}+ rounds',prevMonth:'Previous month',nextMonth:'Next month',dayInfo:'{d}: {n} rounds',
     stOff:'Not started',stOn:'Next stretch in',stPaused:'Paused',
     pause:'Pause',cont:'Resume',skip:'Skip',stop:'Finish',
     of:'Pose {a} of {b}',left:'Left side',right:'Right side',done:'Great job!',
@@ -326,6 +379,7 @@ function applyLang(){
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.innerHTML=T[lang][el.dataset.t]);
   document.querySelectorAll('[data-al]').forEach(el=>el.setAttribute('aria-label',T[lang][el.dataset.al]));
+  document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=T[lang][el.dataset.ph]);
   render();
 }
 
@@ -334,6 +388,10 @@ function applyLang(){
 function roundPoses(r){return [0,1,2].map(a=>POSES.filter(p=>p.a===a)[r%3])}
 // expand poses into timed steps (sided poses -> two steps)
 function steps(list){return list.flatMap((p,i)=>p.sides?[{p,i,side:'left'},{p,i,side:'right'}]:[{p,i}])}
+// Daily medals: rounds completed that day.
+const TIERS=[['gold',5],['silver',3],['bronze',1]];
+function medalOf(n){return (TIERS.find(([,min])=>n>=min)||[null])[0]}
+function streak(stats,now){let n=0;for(let i=stats[day(now)]?0:1;stats[day(now-i*864e5)];i++)n++;return n}
 function weekCount(stats,now){let n=0;for(let i=0;i<7;i++)n+=stats[day(now-i*864e5)]||0;return n}
 function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 
@@ -348,12 +406,43 @@ function render(){
   const left = running? nextAt-Date.now() : paused? pausedLeft : intervalMin*60000;
   $('clock').textContent = fmt(left);
   $('bar').style.width = (running||paused? 100*(1-left/(intervalMin*60000)) : 0)+'%';
-  if(document.activeElement!==$('interval')) $('interval').value = intervalMin;
+  if(document.activeElement!==$('interval')) $('interval').value = [30,45,60].includes(intervalMin)? '' : intervalMin;
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.min===intervalMin));
   $('sound').checked = LS.get('sound',true);
   const stats = LS.get('stats',{});
   $('st-today').textContent = stats[day(Date.now())]||0;
   $('st-week').textContent = weekCount(stats,Date.now());
+  renderRewards(stats);
+}
+let calM=0; // months back from the current one
+let rewardsKey='';
+function renderRewards(stats){
+  const key=JSON.stringify(stats)+lang+calM+day(Date.now());
+  if(key===rewardsKey) return; // render() runs every second; rebuild only when something changed
+  rewardsKey=key;
+  const now=Date.now(),n=stats[day(now)]||0,m=medalOf(n);
+  $('medal-today').setAttribute('class','medal m-'+(m||'none'));
+  $('medal-name').textContent=m?t(m):t('noMedal');
+  const next=[...TIERS].reverse().find(([,min])=>n<min);
+  $('medal-next').textContent=next?t('nextMedal',{n:next[1]-n,m:t(next[0])}):t('maxMedal');
+  $('medal-bar').style.width=Math.min(100,100*n/5)+'%';
+  $('st-streak').textContent=streak(stats,now);
+  const count={gold:0,silver:0,bronze:0};for(const d in stats){const x=medalOf(stats[d]);if(x)count[x]++}
+  $('shelf').innerHTML=TIERS.map(([k])=>`<div title="${t(k)}"><svg class="medal m-${k}" aria-hidden="true"><use href="#i-medal"/></svg><span aria-label="${t(k)}">× ${count[k]}</span></div>`).join('');
+  $('legend').innerHTML=[...TIERS].reverse().map(([k,min])=>`<span><svg class="medal m-${k}" aria-hidden="true"><use href="#i-medal"/></svg>${t('tierRule',{n:min})}</span>`).join('');
+  // calendar: Monday-first month grid
+  const loc=lang==='th'?'th-TH':'en-GB',base=new Date();base.setDate(1);base.setMonth(base.getMonth()-calM);
+  $('cal-title').textContent=base.toLocaleDateString(loc,{month:'long',year:'numeric'});
+  const wd=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(loc,{weekday:'narrow'}));
+  const pad=(base.getDay()+6)%7,days=new Date(base.getFullYear(),base.getMonth()+1,0).getDate(),today=day(now);
+  let h=wd.map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="d pad"></div>'.repeat(pad);
+  for(let i=1;i<=days;i++){
+    const d=new Date(base.getFullYear(),base.getMonth(),i),k=day(d),c=stats[k]||0,md=medalOf(c);
+    const label=t('dayInfo',{d:d.toLocaleDateString(loc,{day:'numeric',month:'short'}),n:c})+(md?', '+t(md):'');
+    h+=`<div class="d${md?' has':''}${k===today?' today':''}${k>today?' future':''}" title="${label}" aria-label="${label}">${md?`<span>${i}</span><svg class="medal m-${md}" aria-hidden="true"><use href="#i-medal"/></svg>`:i}</div>`;
+  }
+  $('cal').innerHTML=h;
+  $('cal-next').disabled=calM===0;
 }
 function schedule(ms){nextAt=Date.now()+ms;pausedLeft=null;LS.set('nextAt',nextAt);LS.set('pausedLeft',null);render()}
 function stopTimer(){if(nextAt!==null){pausedLeft=nextAt-Date.now();nextAt=null;LS.set('nextAt',null);LS.set('pausedLeft',pausedLeft)}render()}
@@ -426,16 +515,18 @@ function finish(completed){
   if(P.done) return closePlayer();
   P.done=true;
   if(completed){
-    const stats=LS.get('stats',{}),k=day(Date.now());stats[k]=(stats[k]||0)+1;
-    for(const d in stats) if(Date.now()-new Date(d)>40*864e5) delete stats[d]; // keep storage small
+    const stats=LS.get('stats',{}),k=day(Date.now()),before=medalOf(stats[k]||0);stats[k]=(stats[k]||0)+1;
+    for(const d in stats) if(Date.now()-new Date(d)>400*864e5) delete stats[d]; // a year+ of history for the calendar
     LS.set('stats',stats);
-    $('p-name').textContent=t('done');$('p-desc').textContent='';$('p-side').textContent='';$('p-clock').textContent='✓';$('p-arc').style.strokeDashoffset=0;$('p-prog').style.width='100%';
-    setTimeout(closePlayer,1500);
+    const won=medalOf(stats[k])!==before&&medalOf(stats[k]);
+    $('p-name').textContent=t('done');$('p-desc').textContent=won?t('got',{m:t(won)}):'';
+    if(won){$('p-medal').classList.add('on');$('p-medal').querySelector('svg').setAttribute('class','medal m-'+won);beep(4);navigator.vibrate?.([80,60,160])}$('p-side').textContent='';$('p-clock').textContent='✓';$('p-arc').style.strokeDashoffset=0;$('p-prog').style.width='100%';
+    setTimeout(closePlayer,won?3200:1500);
   } else closePlayer();
 }
 function closePlayer(){
   if(!P) return;
-  $('player').classList.remove('on');P=null;keepAwake(false);stage();
+  $('player').classList.remove('on');$('p-medal').classList.remove('on');P=null;keepAwake(false);stage();
   if(LS.get('auto',false)) schedule(intervalMin*60000); else render();
 }
 
@@ -455,10 +546,13 @@ $('btn-toggle').onclick=()=>{
 $('btn-now').onclick=()=>{unlockAudio();startRoutine(false)};
 $('btn-full').onclick=()=>{unlockAudio();startRoutine(true)};
 $('interval').onchange=e=>{
+  if(e.target.value==='') return render();
   const v=Math.round(+e.target.value);
   intervalMin=v>=1&&v<=240?v:45;LS.set('interval',intervalMin);
   if(nextAt!==null) schedule(intervalMin*60000); else{pausedLeft=null;LS.set('pausedLeft',null);render()}
 };
+$('cal-prev').onclick=()=>{calM=Math.min(calM+1,12);render()};
+$('cal-next').onclick=()=>{calM=Math.max(calM-1,0);render()};
 $('sound').onchange=e=>LS.set('sound',e.target.checked);
 $('p-pause').onclick=()=>{if(!P||P.done)return;P.paused=!P.paused;setPauseBtn()};
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{$('interval').value=b.dataset.min;$('interval').onchange({target:$('interval')})});
@@ -474,6 +568,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P)finish(false)});
   ok(roundPoses(0).map(p=>p.a).join()==='0,1,2','round has neck,back,wrist');
   ok(steps(roundPoses(0)).length===3+roundPoses(0).filter(p=>p.sides).length,'sided poses split');
   ok(weekCount({[day(Date.now())]:2,[day(Date.now()-6*864e5)]:1,[day(Date.now()-7*864e5)]:5},Date.now())===3,'week window');
+  ok(medalOf(0)===null&&medalOf(1)==='bronze'&&medalOf(3)==='silver'&&medalOf(7)==='gold','medal tiers');
+  {const n=Date.now();ok(streak({[day(n)]:1,[day(n-864e5)]:2,[day(n-3*864e5)]:1},n)===2&&streak({[day(n-864e5)]:1},n)===1&&streak({},n)===0,'streak');}
   ok(fmt(61000)==='01:01'&&fmt(-5)==='00:00','fmt');
   ok(Object.keys(T.th).every(k=>k in T.en),'en has all th keys');
 })();
