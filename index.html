@@ -55,7 +55,7 @@ ol.steps b.n{flex:none;width:36px;height:36px;border-radius:12px;background:var(
 .note svg{color:var(--clay);margin-top:2px}
 /* main */
 header.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-header.top .brand{display:flex;align-items:center;gap:10px}
+header.top .brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
 header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:nowrap}
 .hero{padding:0;overflow:hidden;display:flex;flex-direction:column}
 .stage{position:relative;height:clamp(220px,38vh,340px);background:radial-gradient(60% 70% at 50% 35%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%)}
@@ -97,7 +97,7 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
 .p-top{display:flex;align-items:center;gap:12px}
 .p-top .bar{flex:1}
 .p-count{font-weight:600;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-#p-fig{position:relative;height:clamp(240px,46vh,460px);border-radius:var(--r);background:radial-gradient(60% 70% at 50% 40%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
+#p-fig{position:relative;flex:1 1 44vh;min-height:220px;max-height:560px;border-radius:var(--r);background:radial-gradient(60% 70% at 50% 40%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
 #p-fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .side{position:absolute;z-index:1;top:12px;left:12px;padding:4px 12px;border-radius:999px;background:var(--clay);color:#fff;font-weight:600;font-size:.9rem}
 .side:empty{display:none}
@@ -123,6 +123,15 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
 @keyframes bend{0%,100%{transform:rotate(0)}35%,75%{transform:rotate(55deg)}}
 @keyframes fist{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
 @keyframes fist2{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.p-ctrl{position:sticky;bottom:0;display:flex;flex-direction:column;gap:10px;padding:14px 0 max(4px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%)}
+@media (max-width:420px){header.top .txt{display:none}header.top button{padding:6px 11px}.big{min-height:56px}.p-info .ring{width:84px;height:84px}}
+@media (orientation:landscape) and (max-height:540px){
+  .stage{height:62vh}
+  #player main{max-width:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:22px;align-content:stretch}
+  .p-top{grid-column:1/-1}#p-fig{grid-row:2/4;max-height:none}
+  .p-info{align-self:center}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -168,8 +177,8 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
   <header class="top">
     <div class="brand"><img src="icon.svg" width="34" height="34" alt=""><h2>Stretch Break</h2></div>
     <div class="row" style="flex:none">
-      <button class="ghost" id="btn-help"><svg class="i"><use href="#i-help"/></svg><span data-t="help"></span></button>
-      <button class="ghost" id="btn-lang"><svg class="i"><use href="#i-globe"/></svg><span data-t="langSwitch"></span></button>
+      <button class="ghost" id="btn-help" data-al="help"><svg class="i"><use href="#i-help"/></svg><span class="txt" data-t="help"></span></button>
+      <button class="ghost" id="btn-lang" aria-label="Language / ภาษา"><svg class="i"><use href="#i-globe"/></svg><span data-t="langSwitch"></span></button>
     </div>
   </header>
   <div class="card hero">
@@ -210,11 +219,13 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
     <p id="p-desc" class="muted"></p>
     <div class="ring" aria-live="polite"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="fg" id="p-arc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="p-clock">0</b></div>
   </div>
+  <div class="p-ctrl">
   <div class="row">
     <button id="p-pause"><svg class="i"><use id="p-pause-ic" href="#i-pause"/></svg><span id="p-pause-tx"></span></button>
     <button id="p-skip"><svg class="i"><use href="#i-skip"/></svg><span data-t="skip"></span></button>
   </div>
   <button class="pri" id="p-stop"><svg class="i"><use href="#i-check"/></svg><span data-t="stop"></span></button>
+  </div>
 </main></div>
 
 <script type="module">
@@ -314,6 +325,7 @@ function stage(){
 function applyLang(){
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.innerHTML=T[lang][el.dataset.t]);
+  document.querySelectorAll('[data-al]').forEach(el=>el.setAttribute('aria-label',T[lang][el.dataset.al]));
   render();
 }
 
@@ -377,6 +389,7 @@ function startRoutine(full){
   P={list,steps:steps(list),idx:0,paused:false};
   $('player').classList.add('on');
   setPauseBtn();
+  keepAwake(true);
   loadStep();
   P.tick=setInterval(()=>{if(P.paused)return;P.left-=1;if(P.left<=0)next();else paint()},1000);
 }
@@ -394,13 +407,24 @@ function loadStep(){
 }
 function setPauseBtn(){const pz=P&&P.paused;$('p-pause-tx').textContent=t(pz?'cont':'pause');$('p-pause-ic').setAttribute('href',pz?'#i-play':'#i-pause')}
 function paint(){$('p-clock').textContent=P.left;$('p-arc').style.strokeDashoffset=276.5*(1-P.left/P.steps[P.idx].p.sec);$('p-prog').style.width=(100*(P.idx+1-P.left/P.steps[P.idx].p.sec)/P.steps.length)+'%'}
+// Phones: keep the screen on during a routine and buzz between poses (both optional APIs).
+let lock=null;
+function keepAwake(on){
+  if(on) navigator.wakeLock?.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>lock=null)}).catch(()=>{});
+  else {lock?.release().catch(()=>{});lock=null}
+}
+document.addEventListener('visibilitychange',()=>{if(P&&!document.hidden&&!lock)keepAwake(true)});
 function next(){
-  beep(1);
+  if(!P||P.done) return; // ignore taps on the "done" screen so a routine counts once
+  beep(1);navigator.vibrate?.(60);
   if(++P.idx<P.steps.length) return loadStep();
   finish(true);
 }
 function finish(completed){
+  if(!P) return;
   clearInterval(P.tick);
+  if(P.done) return closePlayer();
+  P.done=true;
   if(completed){
     const stats=LS.get('stats',{}),k=day(Date.now());stats[k]=(stats[k]||0)+1;
     for(const d in stats) if(Date.now()-new Date(d)>40*864e5) delete stats[d]; // keep storage small
@@ -410,7 +434,8 @@ function finish(completed){
   } else closePlayer();
 }
 function closePlayer(){
-  $('player').classList.remove('on');P=null;stage();
+  if(!P) return;
+  $('player').classList.remove('on');P=null;keepAwake(false);stage();
   if(LS.get('auto',false)) schedule(intervalMin*60000); else render();
 }
 
@@ -435,7 +460,7 @@ $('interval').onchange=e=>{
   if(nextAt!==null) schedule(intervalMin*60000); else{pausedLeft=null;LS.set('pausedLeft',null);render()}
 };
 $('sound').onchange=e=>LS.set('sound',e.target.checked);
-$('p-pause').onclick=()=>{P.paused=!P.paused;setPauseBtn()};
+$('p-pause').onclick=()=>{if(!P||P.done)return;P.paused=!P.paused;setPauseBtn()};
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{$('interval').value=b.dataset.min;$('interval').onchange({target:$('interval')})});
 $('p-skip').onclick=()=>next();
 $('p-stop').onclick=()=>finish(false);

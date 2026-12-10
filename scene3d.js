@@ -13,6 +13,8 @@ function hold(u) {
 }
 
 let renderer, scene, camera, rig, keyLight, raf = 0, host = null, pose = 'idle', side = 1, clock;
+let visible = true, last = 0, yaw = 0, yawGoal = 0, drag = null, releasedAt = 0, J, ANIM, cur = null;
+const mobile = matchMedia('(pointer: coarse)').matches;
 const camGoal = { pos: new T.Vector3(1.7, 1.25, 3.0), look: new T.Vector3(0, .78, 0) };
 const camLook = camGoal.look.clone();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,7 +50,8 @@ function buildArm(chest, s, M) {
 }
 
 function build() {
-  const M = { skin: mat(0xe6c3a1, .55), shirt: mat(0x2f6f5e, .8), pants: mat(0x2b3532, .85), chair: mat(0xd8c7ad, .6), dark: mat(0x6b5a48, .5) };
+  const M = { skin: mat(0xe8c4a2, .5), shirt: mat(0x2f6f5e, .8), pants: mat(0x2b3532, .85), chair: mat(0xd8c7ad, .55), dark: mat(0x6b5a48, .5),
+    hair: mat(0x2a211c, .6), eye: mat(0x1d1a18, .3), shoe: mat(0xf2efe8, .6), rug: mat(0xcfdccf, .95) };
   rig = new T.Group(); scene.add(rig);
 
   // chair
@@ -68,6 +71,13 @@ function build() {
   const head = joint(neck, 0, .17, 0);
   part(new T.SphereGeometry(.12, 32, 24), M.skin, head).scale.set(.92, 1.05, 1);
   part(new T.SphereGeometry(.02, 12, 10), M.skin, head, 0, -.01, .115); // nose shows facing direction
+  for (const s of [-1, 1]) {
+    part(new T.SphereGeometry(.013, 10, 8), M.eye, head, .038 * s, .022, .104);
+    part(new T.SphereGeometry(.026, 12, 10), M.skin, head, .108 * s, 0, 0).scale.set(.5, 1, .8);
+  }
+  const hair = part(new T.SphereGeometry(.128, 32, 16, 0, PI * 2, 0, PI * .52), M.hair, head, 0, .012, -.008);
+  hair.scale.set(.94, 1.05, 1.04); hair.rotation.x = -.6;
+  part(new T.TorusGeometry(.055, .014, 8, 20), M.shirt, chest, 0, .22, 0).rotation.x = PI / 2;
 
   const legs = [];
   for (const s of [-1, 1]) {
@@ -75,16 +85,16 @@ function build() {
     part(new T.CapsuleGeometry(.07, .3, 6, 14), M.pants, hip, 0, 0, .2).rotation.x = PI / 2;
     const knee = joint(hip, 0, 0, .4);
     part(new T.CapsuleGeometry(.055, .34, 6, 14), M.pants, knee, 0, -.22, 0);
-    part(new T.BoxGeometry(.09, .05, .2), M.dark, knee, 0, -.44, .05);
+    part(new T.CapsuleGeometry(.045, .12, 6, 12), M.shoe, knee, 0, -.43, .06).rotation.x = PI / 2;
     legs.push(knee);
   }
   const L = buildArm(chest, -1, M), R = buildArm(chest, 1, M);
+  const rug = new T.Mesh(new T.CylinderGeometry(.95, .95, .012, 64), M.rug); rug.position.y = .006; rug.receiveShadow = true; rig.add(rug);
   return { pelvis, spine, chest, neck, head, L, R };
 }
-let J;
 
 function rest() {
-  J.spine.rotation.set(0, 0, 0); J.chest.rotation.set(0, 0, 0);
+  J.spine.rotation.set(0, 0, 0); J.chest.rotation.set(0, 0, 0); J.chest.position.y = .2; J.chest.scale.setScalar(1);
   J.neck.rotation.set(0, 0, 0); J.neck.position.z = 0; J.head.rotation.set(0, 0, 0);
   for (const [a, s] of [[J.L, -1], [J.R, 1]]) {
     a.shoulder.rotation.set(-.15, 0, .12 * s); a.elbow.rotation.set(-.9, 0, 0);
@@ -95,7 +105,7 @@ function rest() {
 // Each pose: (k = 0..1 stretch amount, t = seconds, s = side sign). Camera preset per pose.
 const FRONT = [1.7, 1.25, 3.0, .78], SIDE = [2.8, 1.2, .6, .85], ARMS = [1.2, 1.25, 1.6, 1.0];
 const POSES = {
-  idle: { cam: FRONT, f(k, t) { J.chest.scale.setScalar(1 + Math.sin(t * 1.6) * .012); J.neck.rotation.z = Math.sin(t * .5) * .04; } },
+  idle: { cam: FRONT, f(k, t) { J.neck.rotation.z = Math.sin(t * .5) * .04; } },
   tilt: { cam: FRONT, f(k, t, s) { J.neck.rotation.z = -.45 * k * s; J.head.rotation.z = -.12 * k * s; } },
   tuck: { cam: SIDE, f(k) { J.neck.position.z = -.045 * k; J.head.rotation.x = .12 * k; } },
   look: { cam: FRONT, f(k, t, s) { J.neck.rotation.y = .95 * k * s; } },
@@ -140,18 +150,37 @@ function size() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 
-function frame() {
+// Ease every joint toward its target so pose changes glide instead of snapping.
+function blend(dt) {
+  const a = cur ? 1 - Math.exp(-dt * 7) : 1;
+  cur = cur || ANIM.map(o => [o.rotation.x, o.rotation.y, o.rotation.z, o.position.z]);
+  ANIM.forEach((o, i) => {
+    const c = cur[i], r = o.rotation;
+    c[0] = lerp(c[0], r.x, a); c[1] = lerp(c[1], r.y, a); c[2] = lerp(c[2], r.z, a); c[3] = lerp(c[3], o.position.z, a);
+    r.set(c[0], c[1], c[2]); o.position.z = c[3];
+  });
+}
+
+function frame(now = performance.now()) {
   raf = requestAnimationFrame(frame);
-  if (document.hidden || !host || !host.isConnected || !host.offsetParent) return;
+  if (document.hidden || !visible || !host || !host.isConnected || !host.offsetParent) { last = now; return; }
+  if (mobile && now - last < 31) return; // ~30 fps on phones saves battery
   const t = clock.getElapsedTime();
   rest();
   const P = POSES[pose] || POSES.idle;
   const k = reduced.matches ? 1 : hold((t % 4) / 4);
   P.f(pose === 'idle' ? 0 : k, reduced.matches ? 0 : t, side);
+  if (!reduced.matches) J.chest.scale.y *= 1 + Math.sin(t * 1.7) * .01;
+  blend(Math.min(.1, (now - last) / 1000));
   const [x, y, z, ly] = P.cam;
-  camGoal.pos.set(x * (pose === 'tuck' ? 1 : side >= 0 ? 1 : -1), y, z); camGoal.look.set(0, ly, 0);
-  camera.position.lerp(camGoal.pos, .06); camLook.lerp(camGoal.look, .06); camera.lookAt(camLook);
+  if (!drag && now - releasedAt > 2500) yawGoal *= .96; // drift back to the coach's best angle
+  yaw = lerp(yaw, yawGoal, .15);
+  const fit = Math.max(1, Math.pow(.95 / camera.aspect, .7)); // back off on tall phone screens
+  const gx = x * (pose === 'tuck' ? 1 : side >= 0 ? 1 : -1) * fit, gz = z * fit, c = Math.cos(yaw), sn = Math.sin(yaw);
+  camGoal.pos.set(gx * c + gz * sn, y + (fit - 1) * .3, gz * c - gx * sn); camGoal.look.set(0, ly, 0);
+  camera.position.lerp(camGoal.pos, .08); camLook.lerp(camGoal.look, .08); camera.lookAt(camLook);
   renderer.render(scene, camera);
+  last = now;
 }
 
 export function init() {
@@ -159,8 +188,8 @@ export function init() {
   try {
     renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   } catch { return false; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.VSMShadowMap; // blurred, soft-edged shadows
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   scene = new T.Scene();
@@ -171,14 +200,25 @@ export function init() {
   keyLight = new T.DirectionalLight(0xfff1de, 2.6);
   keyLight.position.set(2.2, 3.6, 2.4); keyLight.castShadow = true;
   Object.assign(keyLight.shadow.camera, { left: -1.2, right: 1.2, top: 1.8, bottom: -.4, near: .5, far: 8 });
-  keyLight.shadow.mapSize.set(1024, 1024); keyLight.shadow.radius = 6; keyLight.shadow.bias = -.0005; keyLight.shadow.normalBias = .02;
+  keyLight.shadow.mapSize.setScalar(mobile ? 512 : 1024); keyLight.shadow.radius = 10; keyLight.shadow.blurSamples = 12; keyLight.shadow.bias = -.002;
   scene.add(keyLight);
   const rim = new T.DirectionalLight(0xbfe6d8, 1.4); rim.position.set(-2.5, 2.2, -2.5); scene.add(rim);
 
-  const floor = new T.Mesh(new T.CircleGeometry(2.2, 48), new T.ShadowMaterial({ opacity: .22 }));
+  const floor = new T.Mesh(new T.CircleGeometry(2.2, 48), new T.ShadowMaterial({ opacity: .18 }));
   floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   J = build();
+  ANIM = [J.spine, J.chest, J.neck, J.head, ...[J.L, J.R].flatMap(a => [a.shoulder, a.elbow, a.hand, a.thumb, ...a.fingers])];
+  scene.traverse(o => { if (o.isMesh && o.material.isShadowMaterial) o.castShadow = false; });
+
+  // Drag sideways to turn the view; vertical swipes still scroll the page (touch-action: pan-y).
+  const cv = renderer.domElement;
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y0: yawGoal }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yawGoal = Math.max(-1.2, Math.min(1.2, drag.y0 - (e.clientX - drag.x) / 160)); });
+  const up = () => { drag = null; releasedAt = performance.now(); cv.style.cursor = 'grab'; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(cv);
   clock = { t0: performance.now(), start() { this.t0 = performance.now(); }, getElapsedTime() { return (performance.now() - this.t0) / 1000; } };
   new ResizeObserver(size).observe(document.body);
   addEventListener('resize', size);
