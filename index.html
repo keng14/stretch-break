@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f5e">
+<title>Stretch Break</title>
+<meta name="claude:search" content="A bilingual Thai and English stretch break timer for desk workers. Set a reminder interval, then follow animated line drawings of neck, back and wrist stretches with a countdown, sound and simple daily stats. Similar to a break reminder or office exercise app.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#23302b;--muted:#5d6b65;--accent:#2f6f5e;--accent2:#e0896b;--line:#d9d3c5;--r:18px}
+@media (prefers-color-scheme:dark){:root{--bg:#161b19;--card:#1f2623;--ink:#ecebe5;--muted:#a3ada8;--accent:#6fbfa6;--accent2:#f0a487;--line:#34403b}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans Thai","Sarabun",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px max(32px,env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
+section{display:none}
+section.on{display:block}
+h1{font-size:1.7rem;line-height:1.25;margin:0}
+h2{font-size:1.15rem;margin:0}
+p{margin:0}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+button{font:inherit;cursor:pointer;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:14px 18px;min-height:52px}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){button.pri{color:#10221c}}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+.big{font-size:1.25rem;padding:22px}
+.logo{width:72px;height:72px}
+ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+ol.steps li{display:flex;gap:14px;align-items:flex-start}
+ol.steps b.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center}
+@media (prefers-color-scheme:dark){ol.steps b.n{color:#10221c}}
+.note{font-size:.92rem;border-left:4px solid var(--accent2);padding:10px 14px;background:var(--card);border-radius:8px}
+header.top{display:flex;justify-content:space-between;align-items:center}
+header.top button{white-space:nowrap;min-height:40px;padding:6px 12px;font-size:.9rem}
+.clock{font-size:clamp(3rem,16vw,4.8rem);font-weight:700;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:.02em}
+label.f{display:flex;justify-content:space-between;align-items:center;gap:12px}
+select,input[type=number]{font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=number]{width:90px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.stats b{display:block;font-size:2rem;color:var(--accent)}
+/* player */
+#player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;overflow:auto}
+#player.on{display:block}
+#player main{gap:16px;justify-content:center}
+.fig{width:min(70vw,300px);height:min(70vw,300px);margin:0 auto;display:block}
+.fig .s{stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig .h{fill:var(--card);stroke:var(--ink);stroke-width:4}
+.fig .a{stroke:var(--accent)}
+.fig .chair{stroke:var(--line);stroke-width:5}
+.fig g{transform-box:view-box}
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s linear}
+.pose-count{text-align:center;font-weight:600;color:var(--muted)}
+.side{text-align:center;font-weight:700;color:var(--accent2);min-height:1.5em}
+@keyframes tilt{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(-22deg)}}
+@keyframes tuck{0%,100%{transform:translateX(0)}40%,70%{transform:translateX(-7px)}}
+@keyframes look{0%,100%{transform:translateX(0)}30%,70%{transform:translateX(-9px)}}
+@keyframes twist{0%,100%{transform:scaleX(1)}35%,70%{transform:scaleX(.45)}}
+@keyframes reach{0%,100%{transform:translateY(0)}40%,70%{transform:translateY(-8px)}}
+@keyframes squeeze{0%,100%{transform:rotate(0)}40%,70%{transform:rotate(28deg)}}
+@keyframes squeezeR{0%,100%{transform:rotate(0)}40%,70%{transform:rotate(-28deg)}}
+@keyframes bend{0%,100%{transform:rotate(0)}35%,75%{transform:rotate(55deg)}}
+@keyframes fist{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+@keyframes fist2{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fig *{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 1. Language -->
+<section id="s-lang"><main style="justify-content:center;gap:22px">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2f6f5e"/><circle cx="32" cy="18" r="6" fill="#fff"/><path d="M32 26v16M20 24l12 6 12-6M32 42l-8 12M32 42l8 12" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+  <h1>เลือกภาษา<br><span class="muted">Choose language</span></h1>
+  <button class="big" data-lang="th">ภาษาไทย</button>
+  <button class="big" data-lang="en">English</button>
+</main></section>
+
+<!-- 2. How to -->
+<section id="s-how"><main>
+  <h1 data-t="howTitle"></h1>
+  <ol class="steps">
+    <li><b class="n">1</b><p data-t="how1"></p></li>
+    <li><b class="n">2</b><p data-t="how2"></p></li>
+    <li><b class="n">3</b><p data-t="how3"></p></li>
+  </ol>
+  <p class="note" data-t="safety"></p>
+  <p class="note" data-t="tip"></p>
+  <div style="flex:1"></div>
+  <button class="pri big" id="how-go" data-t="howGo"></button>
+</main></section>
+
+<!-- 3. Main -->
+<section id="s-main"><main>
+  <header class="top">
+    <h2>Stretch Break</h2>
+    <div class="row" style="flex:none">
+      <button id="btn-help" data-t="help"></button>
+      <button id="btn-lang" data-t="langSwitch"></button>
+    </div>
+  </header>
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <p class="muted" id="status" style="text-align:center"></p>
+    <div class="clock" id="clock" aria-live="off">45:00</div>
+    <button class="pri big" id="btn-toggle"></button>
+    <button id="btn-now" data-t="now"></button>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <label class="f"><span data-t="every"></span>
+      <span class="row" style="flex:none;align-items:center">
+        <input type="number" id="interval" min="1" max="240" inputmode="numeric">
+        <span data-t="min" style="flex:none"></span>
+      </span>
+    </label>
+    <label class="f"><span data-t="sound"></span><input type="checkbox" id="sound" style="width:24px;height:24px"></label>
+    <button id="btn-full" data-t="full"></button>
+  </div>
+  <div class="card">
+    <div class="stats">
+      <div><b id="st-today">0</b><span data-t="today"></span></div>
+      <div><b id="st-week">0</b><span data-t="week"></span></div>
+    </div>
+  </div>
+</main></section>
+
+<!-- Player overlay -->
+<div id="player" role="dialog" aria-modal="true" aria-labelledby="p-name"><main>
+  <p class="pose-count" id="p-count"></p>
+  <div class="prog"><i id="p-prog"></i></div>
+  <div id="p-fig"></div>
+  <h1 id="p-name" style="text-align:center"></h1>
+  <p id="p-desc" class="muted" style="text-align:center"></p>
+  <p class="side" id="p-side"></p>
+  <div class="clock" id="p-clock" aria-live="polite">0</div>
+  <div class="row">
+    <button id="p-pause" data-t="pause"></button>
+    <button id="p-skip" data-t="skip"></button>
+  </div>
+  <button id="p-stop" data-t="stop"></button>
+</main></div>
+
+<script>
+'use strict';
+// ---------- content ----------
+const T = {
+  th:{howTitle:'ใช้งานง่ายๆ 3 ขั้น',
+    how1:'ตั้งเวลาว่าจะให้เตือนทุกกี่นาที (ค่าเริ่มต้น 45 นาที)',
+    how2:'กด <b>เริ่ม</b> แล้วทำงานตามปกติ ถึงเวลาจะมีเสียงและแจ้งเตือน',
+    how3:'ทำตามท่าบนจอทีละท่า ใช้เวลาราว 1 นาที แล้วระบบจะเริ่มนับรอบใหม่ให้เอง',
+    safety:'ยืดเบาๆ พอรู้สึกตึง ไม่ควรเจ็บ หากปวดหรือชาให้หยุดและปรึกษาแพทย์',
+    tip:'เปิดแท็บนี้ทิ้งไว้ระหว่างทำงาน บน iPhone/iPad ให้กด แชร์ แล้ว “เพิ่มไปยังหน้าจอโฮม” เพื่อให้แจ้งเตือนได้',
+    howGo:'เข้าใจแล้ว เริ่มเลย',help:'วิธีใช้',langSwitch:'EN',
+    start:'เริ่ม',pauseT:'หยุดชั่วคราว',resume:'ทำต่อ',now:'ยืดตอนนี้เลย (3 ท่า)',
+    every:'เตือนทุก',min:'นาที',sound:'เสียงเตือน',full:'ทำครบ 9 ท่า (ราว 4 นาที)',
+    today:'ครั้งวันนี้',week:'ครั้งใน 7 วัน',
+    stOff:'ยังไม่ได้เริ่ม',stOn:'ยืดรอบถัดไปใน',stPaused:'หยุดไว้',
+    pause:'หยุด',cont:'ต่อ',skip:'ข้ามท่า',stop:'จบ',
+    of:'ท่า {a} จาก {b}',left:'ข้างซ้าย',right:'ข้างขวา',done:'เยี่ยมมาก! 🎉',
+    reps:'{n} ครั้ง',notifTitle:'ได้เวลายืดเหยียดแล้ว',notifBody:'ลุกมายืดคอ หลัง ข้อมือ 1 นาทีกัน'},
+  en:{howTitle:'3 easy steps',
+    how1:'Set how often you want a reminder (default every 45 minutes).',
+    how2:'Tap <b>Start</b> and keep working. You will get a sound and a notification.',
+    how3:'Follow the poses on screen, about 1 minute. The next round starts by itself.',
+    safety:'Stretch gently to mild tension, never pain. Stop and see a doctor if you feel pain or numbness.',
+    tip:'Keep this tab open while you work. On iPhone/iPad, tap Share then “Add to Home Screen” to get notifications.',
+    howGo:'Got it, let’s go',help:'How to',langSwitch:'ไทย',
+    start:'Start',pauseT:'Pause',resume:'Resume',now:'Stretch now (3 poses)',
+    every:'Remind every',min:'min',sound:'Sound',full:'Full set, 9 poses (~4 min)',
+    today:'today',week:'last 7 days',
+    stOff:'Not started',stOn:'Next stretch in',stPaused:'Paused',
+    pause:'Pause',cont:'Resume',skip:'Skip',stop:'Finish',
+    of:'Pose {a} of {b}',left:'Left side',right:'Right side',done:'Great job! 🎉',
+    reps:'{n} reps',notifTitle:'Time to stretch',notifBody:'Take 1 minute for your neck, back and wrists.'}
+};
+// area: 0 neck, 1 back, 2 wrist. sides: two timed halves. reps: shown as count, sec is total time.
+const POSES = [
+  {a:0,anim:'tilt',sec:15,sides:1,th:['เอียงคอด้านข้าง','เอียงหูเข้าหาไหล่ ไหล่ไม่ยก'],en:['Side neck tilt','Ear toward shoulder, keep shoulders down']},
+  {a:0,anim:'tuck',sec:18,reps:5,th:['เก็บคาง','ดันคางถอยหลังตรงๆ ค้าง 3 วินาที'],en:['Chin tuck','Pull chin straight back, hold 3 seconds']},
+  {a:0,anim:'look',sec:15,sides:1,th:['หันหน้ามองไหล่','หันช้าๆ จนรู้สึกตึงพอดี'],en:['Look over shoulder','Turn head slowly until a gentle stretch']},
+  {a:1,anim:'twist',sec:15,sides:1,th:['บิดตัวขณะนั่ง','จับพนักเก้าอี้ บิดลำตัวช้าๆ'],en:['Seated twist','Hold the chair back, rotate slowly']},
+  {a:1,anim:'reach',sec:20,th:['ยืดแขนเหนือศีรษะ','ประสานมือ ดันฝ่ามือขึ้นเหนือหัว'],en:['Overhead reach','Interlace fingers, push palms up']},
+  {a:1,anim:'squeeze',sec:20,reps:10,th:['บีบสะบัก','ดึงสะบักเข้าหากัน เปิดอก ค้าง 2 วินาที'],en:['Shoulder blade squeeze','Pull shoulder blades together, hold 2 seconds']},
+  {a:2,anim:'bendDown',sec:15,sides:1,th:['ยืดหลังข้อมือ','เหยียดแขน คว่ำมือ ใช้อีกมือดึงนิ้วลง'],en:['Wrist extensor stretch','Arm straight, palm down, pull fingers down']},
+  {a:2,anim:'bendUp',sec:15,sides:1,th:['ยืดข้อมือด้านใน','เหยียดแขน หงายมือ ใช้อีกมือดึงนิ้วลง'],en:['Wrist flexor stretch','Arm straight, palm up, pull fingers down']},
+  {a:2,anim:'fist',sec:20,reps:10,th:['กำ แบ มือ','กำแน่นแล้วกางนิ้วให้สุด'],en:['Fist and spread','Make a tight fist, then spread fingers wide']},
+];
+
+// Simple line figures (viewBox 0 0 120 120). Animated part carries class + inline animation.
+// front view (chair back behind torso); SIDE_* only for the chin tuck profile
+const SEAT = '<rect class="s chair" x="40" y="50" width="40" height="44" rx="6"/>';
+const BODY = '<path class="s" d="M60 52v38M60 90l-14 4v16M60 90l14 4v16"/>';
+const SIDE = '<path class="s chair" d="M42 70v40M42 92h36v18"/><path class="s" d="M60 52v40M60 92h18v18"/>';
+function fig(anim){
+  const A = (k,o='60px 52px',d='4s') => `style="transform-origin:${o};animation:${k} ${d} ease-in-out infinite"`;
+  const head = '<circle class="h" cx="60" cy="38" r="12"/>';
+  switch(anim){
+    case 'tilt': return SEAT+BODY+'<path class="s" d="M42 60l18-6 18 6M42 60v24M78 60v24"/>'+`<g ${A('tilt')}>${head}</g>`;
+    case 'tuck': return SIDE+'<path class="s" d="M60 60l14 14"/>'+`<g ${A('tuck')}><circle class="h" cx="62" cy="38" r="12"/><path class="s a" d="M74 40h4"/></g>`;
+    case 'look': return SEAT+BODY+'<path class="s" d="M42 60l18-6 18 6M42 60v24M78 60v24"/>'+head+`<g ${A('look')}><circle cx="60" cy="40" r="3" style="fill:var(--accent)"/></g>`;
+    case 'twist': return SEAT+BODY+head+`<g ${A('twist','60px 60px')}><path class="s a" d="M36 60h48M36 60v20M84 60v20"/></g>`;
+    case 'reach': return SEAT+BODY+`<g ${A('reach','60px 40px')}>${head}<path class="s a" d="M46 58l-4-26 18-16 18 16-4 26"/><path class="s" d="M46 58h28"/></g>`;
+    case 'squeeze': return SEAT+BODY+head+`<path class="s" d="M44 58h32"/><g ${A('squeeze','44px 58px')}><path class="s a" d="M44 58l-8 22"/></g><g ${A('squeezeR','76px 58px')}><path class="s a" d="M76 58l8 22"/></g>`;
+    case 'bendDown':
+    case 'bendUp': {
+      const up = anim==='bendUp';
+      return `<path class="s" d="M10 60h62"/><g ${A('bend','72px 60px')}><path class="s a" d="M72 60h26"/>${up?'<path class="s" d="M80 60v-6M88 60v-6"/>':'<path class="s" d="M80 60v6M88 60v6"/>'}</g><text x="60" y="100" text-anchor="middle" font-size="16" style="fill:var(--muted)">${up?'✋ ▲':'✋ ▼'}</text>`;
+    }
+    case 'fist': return `<g ${A('fist','60px 60px','2s')}><circle class="h" cx="60" cy="62" r="20"/><path class="s" d="M48 56h24M48 64h24"/></g><g ${A('fist2','60px 60px','2s')}><circle class="h" cx="60" cy="70" r="16"/><path class="s a" d="M44 64l-12-18M52 56l-6-24M60 54v-26M68 56l6-24M76 64l12-18"/></g>`;
+  }
+}
+
+// ---------- state ----------
+const LS = {
+  get(k,d){try{const v=localStorage.getItem('sb.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
+  set(k,v){try{localStorage.setItem('sb.'+k,JSON.stringify(v))}catch{}}
+};
+let lang = LS.get('lang',null);
+let intervalMin = LS.get('interval',45);
+let nextAt = LS.get('nextAt',null);       // timestamp ms when running
+let pausedLeft = LS.get('pausedLeft',null); // ms left when paused
+let rot = LS.get('rot',0);
+const $ = id => document.getElementById(id);
+const t = (k,v={}) => T[lang][k].replace(/\{(\w)\}/g,(_,x)=>v[x]);
+const day = d => new Date(d).toLocaleDateString('sv'); // YYYY-MM-DD local
+
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id))}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el=>el.innerHTML=T[lang][el.dataset.t]);
+  render();
+}
+
+// ---------- pure helpers (checked in selfTest) ----------
+// next 3-pose round: one per area, rotating
+function roundPoses(r){return [0,1,2].map(a=>POSES.filter(p=>p.a===a)[r%3])}
+// expand poses into timed steps (sided poses -> two steps)
+function steps(list){return list.flatMap((p,i)=>p.sides?[{p,i,side:'left'},{p,i,side:'right'}]:[{p,i}])}
+function weekCount(stats,now){let n=0;for(let i=0;i<7;i++)n+=stats[day(now-i*864e5)]||0;return n}
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+
+// ---------- main screen ----------
+function render(){
+  if(!lang) return;
+  const running = nextAt!==null, paused = pausedLeft!==null;
+  $('btn-toggle').textContent = running? t('pauseT') : paused? t('resume') : t('start');
+  $('status').textContent = running? t('stOn') : paused? t('stPaused') : t('stOff');
+  $('clock').textContent = fmt(running? nextAt-Date.now() : paused? pausedLeft : intervalMin*60000);
+  $('interval').value = intervalMin;
+  $('sound').checked = LS.get('sound',true);
+  const stats = LS.get('stats',{});
+  $('st-today').textContent = stats[day(Date.now())]||0;
+  $('st-week').textContent = weekCount(stats,Date.now());
+}
+function schedule(ms){nextAt=Date.now()+ms;pausedLeft=null;LS.set('nextAt',nextAt);LS.set('pausedLeft',null);render()}
+function stopTimer(){if(nextAt!==null){pausedLeft=nextAt-Date.now();nextAt=null;LS.set('nextAt',null);LS.set('pausedLeft',pausedLeft)}render()}
+
+setInterval(()=>{
+  if(nextAt!==null && !$('player').classList.contains('on') && Date.now()>=nextAt){nextAt=null;LS.set('nextAt',null);alertUser();startRoutine(false)}
+  if(document.querySelector('#s-main.on')) render();
+},1000);
+
+// ---------- sound + notification ----------
+let ac;
+function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}}
+function beep(n=2){
+  if(!ac||!LS.get('sound',true)) return;
+  for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i%2?660:880;o.connect(g);g.connect(ac.destination);
+    const s=ac.currentTime+i*.35;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.3,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.3);o.start(s);o.stop(s+.32)}
+}
+function askNotify(){if('Notification' in window && Notification.permission==='default') Notification.requestPermission().catch(()=>{})}
+function alertUser(){
+  beep(3);
+  if(!('Notification' in window)||Notification.permission!=='granted'||!document.hidden) return;
+  const opts={body:t('notifBody'),icon:'icon-192.png',tag:'stretch'};
+  // Android Chrome only allows notifications via the service worker
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification(t('notifTitle'),opts)).catch(()=>{});
+  else try{new Notification(t('notifTitle'),opts)}catch{}
+}
+
+// ---------- player ----------
+let P=null; // {list, steps, idx, left, paused, tick}
+function startRoutine(full){
+  const list = full? POSES : roundPoses(rot);
+  if(!full){rot++;LS.set('rot',rot)}
+  P={list,steps:steps(list),idx:0,paused:false};
+  $('player').classList.add('on');
+  $('p-pause').textContent=t('pause');
+  loadStep();
+  P.tick=setInterval(()=>{if(P.paused)return;P.left-=1;if(P.left<=0)next();else paint()},1000);
+}
+function loadStep(){
+  const s=P.steps[P.idx],p=s.p;
+  P.left=p.sec;
+  $('p-fig').innerHTML=`<svg class="fig" viewBox="0 0 120 120" aria-hidden="true" style="${s.side==='right'?'transform:scaleX(-1)':''}">${fig(p.anim)}</svg>`;
+  $('p-name').textContent=p[lang][0];
+  $('p-desc').textContent=p[lang][1]+(p.reps?' · '+t('reps',{n:p.reps}):'');
+  $('p-side').textContent=s.side?t(s.side):'';
+  $('p-count').textContent=t('of',{a:s.i+1,b:P.list.length});
+  paint();
+}
+function paint(){$('p-clock').textContent=P.left;$('p-prog').style.width=(100*(P.idx+1-P.left/P.steps[P.idx].p.sec)/P.steps.length)+'%'}
+function next(){
+  beep(1);
+  if(++P.idx<P.steps.length) return loadStep();
+  finish(true);
+}
+function finish(completed){
+  clearInterval(P.tick);
+  if(completed){
+    const stats=LS.get('stats',{}),k=day(Date.now());stats[k]=(stats[k]||0)+1;
+    for(const d in stats) if(Date.now()-new Date(d)>40*864e5) delete stats[d]; // keep storage small
+    LS.set('stats',stats);
+    $('p-name').textContent=t('done');$('p-desc').textContent='';$('p-side').textContent='';$('p-clock').textContent='✓';$('p-prog').style.width='100%';
+    setTimeout(closePlayer,1500);
+  } else closePlayer();
+}
+function closePlayer(){
+  $('player').classList.remove('on');P=null;
+  if(LS.get('auto',false)) schedule(intervalMin*60000); else render();
+}
+
+// ---------- wiring ----------
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
+  lang=b.dataset.lang;LS.set('lang',lang);applyLang();
+  show(LS.get('seenHow',false)?'s-main':'s-how');
+});
+$('how-go').onclick=()=>{LS.set('seenHow',true);show('s-main');render()};
+$('btn-help').onclick=()=>show('s-how');
+$('btn-lang').onclick=()=>{lang=lang==='th'?'en':'th';LS.set('lang',lang);applyLang()};
+$('btn-toggle').onclick=()=>{
+  unlockAudio();askNotify();
+  if(nextAt!==null){LS.set('auto',false);stopTimer()}
+  else{LS.set('auto',true);schedule(pausedLeft??intervalMin*60000)}
+};
+$('btn-now').onclick=()=>{unlockAudio();startRoutine(false)};
+$('btn-full').onclick=()=>{unlockAudio();startRoutine(true)};
+$('interval').onchange=e=>{
+  const v=Math.round(+e.target.value);
+  intervalMin=v>=1&&v<=240?v:45;LS.set('interval',intervalMin);
+  if(nextAt!==null) schedule(intervalMin*60000); else{pausedLeft=null;LS.set('pausedLeft',null);render()}
+};
+$('sound').onchange=e=>LS.set('sound',e.target.checked);
+$('p-pause').onclick=()=>{P.paused=!P.paused;$('p-pause').textContent=t(P.paused?'cont':'pause')};
+$('p-skip').onclick=()=>next();
+$('p-stop').onclick=()=>finish(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P)finish(false)});
+
+// ---------- self-check (runs once at load, logs only on failure) ----------
+(function selfTest(){
+  const ok=(c,m)=>{if(!c)console.error('selfTest failed:',m)};
+  const all=new Set();[0,1,2].forEach(r=>roundPoses(r).forEach(p=>all.add(p)));
+  ok(all.size===9,'3 rounds cover all 9 poses');
+  ok(roundPoses(0).map(p=>p.a).join()==='0,1,2','round has neck,back,wrist');
+  ok(steps(roundPoses(0)).length===3+roundPoses(0).filter(p=>p.sides).length,'sided poses split');
+  ok(weekCount({[day(Date.now())]:2,[day(Date.now()-6*864e5)]:1,[day(Date.now()-7*864e5)]:5},Date.now())===3,'week window');
+  ok(fmt(61000)==='01:01'&&fmt(-5)==='00:00','fmt');
+  ok(Object.keys(T.th).every(k=>k in T.en),'en has all th keys');
+})();
+
+// ---------- boot ----------
+if(lang){applyLang();show(LS.get('seenHow',false)?'s-main':'s-how')} else show('s-lang');
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
