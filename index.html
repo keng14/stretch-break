@@ -5,7 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6f5e">
 <title>Stretch Break</title>
-<meta name="claude:search" content="A bilingual Thai and English stretch break timer for desk workers. Set a reminder interval, then follow a softly lit 3D figure in a small office scene demonstrating of neck, back and wrist stretches with a countdown, sound, daily medals and a calendar of past days. Similar to a break reminder or office exercise app.">
+<meta name="claude:search" content="A bilingual Thai and English stretch break timer for desk workers. Set a reminder interval, then follow a softly lit 3D figure in a small office scene demonstrating of neck, back and wrist stretches with a countdown, sound, daily medals, a calendar, voice guidance, work-hours scheduling, 20-20-20 eye and water reminders, and a shareable weekly summary image. Similar to a break reminder or office exercise app.">
+<meta name="description" content="ตัวจับเวลายืดเหยียดสำหรับคนนั่งทำงาน คอ หลัง ข้อมือ พร้อมโค้ช 3D เสียงนำท่า และเหรียญรางวัลรายวัน · Stretch break timer for desk workers.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stretch Break · ยืดเหยียดระหว่างทำงาน">
+<meta property="og:description" content="ตัวจับเวลายืดคอ หลัง ข้อมือ สำหรับคนนั่งทำงาน มีโค้ช 3D เสียงนำท่า และเหรียญรางวัล · Neck, back and wrist stretch breaks with a 3D coach.">
+<meta property="og:url" content="https://keng14.github.io/stretch-break/">
+<meta property="og:image" content="https://keng14.github.io/stretch-break/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -150,6 +158,31 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
 .medal-pop.on{display:grid}
 .medal-pop .medal{width:min(38vw,170px);height:min(38vw,170px);filter:drop-shadow(0 14px 24px rgb(0 0 0/.25));animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:6px 14px;border-radius:999px;font-weight:500;flex:1 1 auto}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.days button{flex:1 1 0;padding:6px 0;min-width:38px}
+.times{display:flex;align-items:center;gap:10px}
+.times input{font:inherit;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;flex:1}
+.sub{display:flex;flex-direction:column;gap:12px;padding-left:4px}
+.sub[hidden]{display:none}
+select.pick{font:inherit;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.fine{font-size:.85rem;color:var(--muted);display:flex;gap:8px;align-items:flex-start;padding:4px 2px}
+.fine svg{width:18px;height:18px;color:var(--clay);flex:none;margin-top:2px}
+.p-safe{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:center;grid-column:1/-1}
+.p-safe svg{width:16px;height:16px;color:var(--clay)}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,140%);width:min(520px,calc(100% - 24px));z-index:20;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 50px -12px rgb(0 0 0/.35);padding:16px;display:flex;gap:14px;align-items:center;transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
+#toast:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
+#toast.on{transform:translate(-50%,0)}
+#toast .ti{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+#toast .ti svg{width:28px;height:28px}
+#toast div.tx{flex:1;display:flex;flex-direction:column;gap:2px}
+#toast b{font-size:1.05rem}#toast span{font-size:.92rem;color:var(--muted)}
+#toast button{min-height:44px;padding:6px 14px;flex:none}
+#share{position:fixed;inset:0;z-index:30;background:rgb(0 0 0/.55);display:none;place-items:center;padding:16px}
+#share.on{display:grid}
+#share .box{background:var(--card);border-radius:var(--r);padding:16px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto}
+#share img{width:100%;border-radius:14px;display:block}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .p-ctrl{position:sticky;bottom:0;display:flex;flex-direction:column;gap:10px;padding:14px 0 max(4px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%)}
 @media (max-width:420px){header.top .txt{display:none}header.top button{padding:6px 11px}.big{min-height:56px}.p-info .ring{width:84px;height:84px}}
@@ -175,6 +208,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
   <symbol id="i-medal" viewBox="0 0 64 64"><path d="M20 4h10l6 18-8 4zM44 4H34l-6 18 8 4z" fill="#2f6f5e" opacity=".9"/><path d="M30 4h4l-2 8z" fill="#fff" opacity=".5"/><circle cx="32" cy="40" r="19" fill="currentColor"/><circle cx="32" cy="40" r="19" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/><circle cx="32" cy="40" r="13.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><path d="M32 31l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9z" fill="#fff" fill-opacity=".75"/><ellipse cx="25" cy="32" rx="5" ry="2.5" fill="#fff" opacity=".35" transform="rotate(-35 25 32)"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -230,8 +266,27 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <button data-min="60" aria-pressed="false">60</button>
       <input type="number" id="interval" min="1" max="240" inputmode="numeric" data-ph="other" data-al="otherLabel">
     </div>
+    <span class="label" data-t="focus"></span>
+    <div class="chips" id="areas">
+      <button data-area="0" aria-pressed="true" data-t="neck"></button>
+      <button data-area="1" aria-pressed="true" data-t="back"></button>
+      <button data-area="2" aria-pressed="true" data-t="wrist"></button>
+    </div>
     <label class="switch"><span data-t="sound"></span><input type="checkbox" id="sound" role="switch"></label>
+    <label class="switch"><span data-t="voice"></span><input type="checkbox" id="voice" role="switch"></label>
     <button id="btn-full"><svg class="i"><use href="#i-list"/></svg><span data-t="full"></span></button>
+  </div>
+  <div class="card settings">
+    <label class="switch"><span><b data-t="workHours"></b><br><span class="label" data-t="workHint"></span></span><input type="checkbox" id="wh-on" role="switch"></label>
+    <div class="sub" id="wh-box">
+      <div class="times"><input type="time" id="wh-start" data-al="from"><span>–</span><input type="time" id="wh-end" data-al="to"></div>
+      <div class="chips days" id="wh-days"></div>
+    </div>
+    <label class="switch"><span><b data-t="eye"></b><br><span class="label" data-t="eyeHint"></span></span><input type="checkbox" id="eye-on" role="switch"></label>
+    <label class="switch"><span><b data-t="water"></b><br><span class="label" data-t="waterHint"></span></span><input type="checkbox" id="water-on" role="switch"></label>
+    <div class="sub" id="water-box">
+      <label class="switch"><span data-t="every"></span><select class="pick" id="water-min"><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option></select></label>
+    </div>
   </div>
   <div class="card">
     <div class="today-medal">
@@ -244,6 +299,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <div class="stat"><b id="st-streak">0</b><span data-t="streak"></span></div>
     </div>
     <div class="shelf" id="shelf"></div>
+    <button id="btn-share" style="width:100%;margin-top:14px"><svg class="i"><use href="#i-share"/></svg><span data-t="shareWeek"></span></button>
   </div>
   <div class="card">
     <div class="cal-head">
@@ -254,8 +310,16 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <div class="cal-grid" id="cal"></div>
     <div class="legend" id="legend"></div>
   </div>
+  <p class="fine"><svg class="i"><use href="#i-heart"/></svg><span data-t="disclaimer"></span></p>
   </div>
 </main></section>
+<div id="toast" role="status" aria-live="polite"><div class="ti"><svg class="i"><use id="toast-ic" href="#i-eye"/></svg></div><div class="tx"><b id="toast-title"></b><span id="toast-body"></span></div><button class="pri" id="toast-ok"></button></div>
+<div id="share" role="dialog" aria-modal="true" aria-labelledby="share-title"><div class="box">
+  <h2 id="share-title" data-t="shareWeek"></h2>
+  <img id="share-img" alt="">
+  <p class="label" data-t="shareHint"></p>
+  <div class="row"><button class="pri" id="share-go"><svg class="i"><use href="#i-share"/></svg><span data-t="share"></span></button><button id="share-close" data-t="close"></button></div>
+</div></div>
 
 <!-- Player overlay -->
 <div id="player" role="dialog" aria-modal="true" aria-labelledby="p-name"><main>
@@ -264,6 +328,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="p-info">
     <h1 id="p-name"></h1>
     <p id="p-desc" class="muted"></p>
+    <p class="p-safe"><svg class="i"><use href="#i-heart"/></svg><span data-t="stopIfPain"></span></p>
     <div class="ring" aria-live="polite"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="fg" id="p-arc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="p-clock">0</b></div>
   </div>
   <div class="p-ctrl">
@@ -283,11 +348,11 @@ const T = {
     how1:'ตั้งเวลาว่าจะให้เตือนทุกกี่นาที (ค่าเริ่มต้น 45 นาที)',
     how2:'กด <b>เริ่ม</b> แล้วทำงานตามปกติ ถึงเวลาจะมีเสียงและแจ้งเตือน',
     how3:'ทำตามท่าบนจอทีละท่า ใช้เวลาราว 1 นาที แล้วระบบจะเริ่มนับรอบใหม่ให้เอง',
-    safety:'ยืดเบาๆ พอรู้สึกตึง ไม่ควรเจ็บ หากปวดหรือชาให้หยุดและปรึกษาแพทย์',
+    safety:'ยืดเบาๆ พอรู้สึกตึง ไม่ควรเจ็บ ถ้าเจ็บ ปวด หรือชา ให้หยุดทันที หากมีอาการปวดเรื้อรัง เคยบาดเจ็บ หรือผ่าตัด ควรปรึกษาแพทย์หรือนักกายภาพก่อน แอปนี้ไม่ใช่คำแนะนำทางการแพทย์',
     tip:'เปิดแท็บนี้ทิ้งไว้ระหว่างทำงาน บน iPhone/iPad ให้กด แชร์ แล้ว “เพิ่มไปยังหน้าจอโฮม” เพื่อให้แจ้งเตือนได้',
     howGo:'เข้าใจแล้ว เริ่มเลย',help:'วิธีใช้',langSwitch:'EN',
     start:'เริ่ม',pauseT:'หยุดชั่วคราว',resume:'ทำต่อ',now:'ยืดตอนนี้เลย (3 ท่า)',
-    every:'เตือนทุก',min:'นาที',sound:'เสียงเตือน',full:'ทำครบ 9 ท่า (ราว 4 นาที)',
+    every:'เตือนทุก',min:'นาที',sound:'เสียงเตือน',full:'ทำครบทุกท่าที่เลือก',
     today:'ครั้งวันนี้',week:'ครั้งใน 7 วัน',streak:'วันติดกัน',other:'อื่นๆ',otherLabel:'กำหนดนาทีเอง',
     gold:'เหรียญทอง',silver:'เหรียญเงิน',bronze:'เหรียญทองแดง',noMedal:'ยังไม่มีเหรียญวันนี้',
     nextMedal:'อีก {n} รอบ ได้{m}',maxMedal:'ได้เหรียญสูงสุดของวันนี้แล้ว',got:'ได้{m}วันนี้!',
@@ -295,16 +360,25 @@ const T = {
     stOff:'ยังไม่ได้เริ่ม',stOn:'ยืดรอบถัดไปใน',stPaused:'หยุดไว้',
     pause:'หยุด',cont:'ต่อ',skip:'ข้ามท่า',stop:'จบ',
     of:'ท่า {a} จาก {b}',left:'ข้างซ้าย',right:'ข้างขวา',done:'เยี่ยมมาก!',
-    reps:'{n} ครั้ง',notifTitle:'ได้เวลายืดเหยียดแล้ว',notifBody:'ลุกมายืดคอ หลัง ข้อมือ 1 นาทีกัน'},
+    reps:'{n} ครั้ง',notifTitle:'ได้เวลายืดเหยียดแล้ว',notifBody:'ลุกมายืดคอ หลัง ข้อมือ 1 นาทีกัน',
+    focus:'เน้นส่วนที่ปวด',neck:'คอ',back:'หลังและไหล่',wrist:'ข้อมือ',voice:'เสียงบรรยายนำท่า',
+    workHours:'เตือนเฉพาะเวลาทำงาน',workHint:'ไม่เตือนตอนพักหรือวันหยุด',from:'เวลาเริ่ม',to:'เวลาเลิก',
+    eye:'พักสายตา 20-20-20',eyeHint:'ทุก 20 นาที มองไกล 6 เมตร 20 วินาที',
+    water:'เตือนดื่มน้ำ',waterHint:'จิบน้ำสักแก้วระหว่างวัน',
+    eyeTitle:'พักสายตา 20 วินาที',eyeBody:'มองไปไกลๆ ประมาณ 6 เมตร',waterTitle:'ได้เวลาดื่มน้ำ',waterBody:'ดื่มน้ำสักแก้ว ร่างกายจะสดชื่นขึ้น',
+    ok:'เรียบร้อย',offHours:'นอกเวลาทำงาน เริ่มเตือนอีกครั้ง {w}',
+    shareWeek:'แชร์สรุปสัปดาห์',shareHint:'บนมือถือ กดค้างที่รูปเพื่อบันทึกได้',share:'แชร์',close:'ปิด',
+    weekTitle:'สรุปการยืดเหยียด 7 วัน',rounds:'รอบ',dayStreak:'วันติดกัน',
+    stopIfPain:'หยุดทันทีถ้ารู้สึกเจ็บ',disclaimer:'ยืดเบาๆ หยุดทันทีถ้าเจ็บ หากมีอาการปวดเรื้อรังควรปรึกษาแพทย์ แอปนี้ไม่ใช่คำแนะนำทางการแพทย์'},
   en:{howTitle:'3 easy steps',
     how1:'Set how often you want a reminder (default every 45 minutes).',
     how2:'Tap <b>Start</b> and keep working. You will get a sound and a notification.',
     how3:'Follow the poses on screen, about 1 minute. The next round starts by itself.',
-    safety:'Stretch gently to mild tension, never pain. Stop and see a doctor if you feel pain or numbness.',
+    safety:'Stretch gently to mild tension, never pain. Stop right away if you feel pain or numbness. If you have chronic pain, a past injury or surgery, check with a doctor or physiotherapist first. This app is not medical advice.',
     tip:'Keep this tab open while you work. On iPhone/iPad, tap Share then “Add to Home Screen” to get notifications.',
     howGo:'Got it, let’s go',help:'How to',langSwitch:'ไทย',
     start:'Start',pauseT:'Pause',resume:'Resume',now:'Stretch now (3 poses)',
-    every:'Remind every',min:'min',sound:'Sound',full:'Full set, 9 poses (~4 min)',
+    every:'Remind every',min:'min',sound:'Sound',full:'Full set of chosen areas',
     today:'today',week:'last 7 days',streak:'day streak',other:'Other',otherLabel:'Custom minutes',
     gold:'Gold medal',silver:'Silver medal',bronze:'Bronze medal',noMedal:'No medal yet today',
     nextMedal:'{n} more for {m}',maxMedal:'Top medal earned today',got:'You earned a {m} today!',
@@ -312,7 +386,16 @@ const T = {
     stOff:'Not started',stOn:'Next stretch in',stPaused:'Paused',
     pause:'Pause',cont:'Resume',skip:'Skip',stop:'Finish',
     of:'Pose {a} of {b}',left:'Left side',right:'Right side',done:'Great job!',
-    reps:'{n} reps',notifTitle:'Time to stretch',notifBody:'Take 1 minute for your neck, back and wrists.'}
+    reps:'{n} reps',notifTitle:'Time to stretch',notifBody:'Take 1 minute for your neck, back and wrists.',
+    focus:'Focus on',neck:'Neck',back:'Back & shoulders',wrist:'Wrists',voice:'Voice guide',
+    workHours:'Only during work hours',workHint:'No reminders on breaks or days off',from:'Start time',to:'End time',
+    eye:'20-20-20 eye break',eyeHint:'Every 20 min, look 20 ft (6 m) away for 20 s',
+    water:'Water reminder',waterHint:'Sip a glass of water through the day',
+    eyeTitle:'Rest your eyes for 20 seconds',eyeBody:'Look at something about 20 feet (6 m) away',waterTitle:'Time for water',waterBody:'Drink a glass of water to stay fresh',
+    ok:'Done',offHours:'Outside work hours, back {w}',
+    shareWeek:'Share weekly summary',shareHint:'On a phone, press and hold the image to save it',share:'Share',close:'Close',
+    weekTitle:'My 7-day stretch summary',rounds:'rounds',dayStreak:'day streak',
+    stopIfPain:'Stop right away if it hurts',disclaimer:'Stretch gently and stop if it hurts. See a doctor about chronic pain. This app is not medical advice.'}
 };
 // area: 0 neck, 1 back, 2 wrist. sides: two timed halves. reps: shown as count, sec is total time.
 const POSES = [
@@ -385,7 +468,25 @@ function applyLang(){
 
 // ---------- pure helpers (checked in selfTest) ----------
 // next 3-pose round: one per area, rotating
-function roundPoses(r){return [0,1,2].map(a=>POSES.filter(p=>p.a===a)[r%3])}
+// Interleave poses of the chosen areas, then take the next 3 in turn: rounds vary and stay balanced.
+function roundPoses(r,areas=[0,1,2]){
+  const L=[0,1,2].flatMap(j=>areas.map(a=>POSES.filter(p=>p.a===a)[j]));
+  return [0,1,2].map(i=>L[(r*3+i)%L.length]);
+}
+const areas=()=>LS.get('areas',[0,1,2]);
+// Work hours: days are 0 (Sun) to 6 (Sat); end before start means an overnight shift.
+const WH=()=>LS.get('wh',{on:false,start:'09:00',end:'18:00',days:[1,2,3,4,5]});
+const hm=x=>{const [h,m]=x.split(':').map(Number);return h*60+m};
+function inWork(ts,w=WH()){
+  if(!w.on) return true;
+  const d=new Date(ts),m=d.getHours()*60+d.getMinutes(),s=hm(w.start),e=hm(w.end);
+  return w.days.includes(d.getDay()) && (s<e? m>=s&&m<e : m>=s||m<e);
+}
+function nextWorkStart(ts,w=WH()){
+  for(let i=0;i<8;i++){const d=new Date(ts);d.setDate(d.getDate()+i);d.setHours(...w.start.split(':').map(Number),0,0);
+    if(d.getTime()>ts&&w.days.includes(d.getDay())) return d.getTime()}
+  return null;
+}
 // expand poses into timed steps (sided poses -> two steps)
 function steps(list){return list.flatMap((p,i)=>p.sides?[{p,i,side:'left'},{p,i,side:'right'}]:[{p,i}])}
 // Daily medals: rounds completed that day.
@@ -408,6 +509,8 @@ function render(){
   $('bar').style.width = (running||paused? 100*(1-left/(intervalMin*60000)) : 0)+'%';
   if(document.activeElement!==$('interval')) $('interval').value = [30,45,60].includes(intervalMin)? '' : intervalMin;
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.min===intervalMin));
+  if(running&&!inWork(Date.now())){const w=nextWorkStart(Date.now());if(w)$('status').textContent=t('offHours',{w:new Date(w).toLocaleString(lang==='th'?'th-TH':'en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})})}
+  renderSettings();
   $('sound').checked = LS.get('sound',true);
   const stats = LS.get('stats',{});
   $('st-today').textContent = stats[day(Date.now())]||0;
@@ -444,11 +547,78 @@ function renderRewards(stats){
   $('cal').innerHTML=h;
   $('cal-next').disabled=calM===0;
 }
+function renderSettings(){
+  const ar=areas();
+  document.querySelectorAll('#areas button').forEach(b=>b.setAttribute('aria-pressed',ar.includes(+b.dataset.area)));
+  $('voice').checked=LS.get('voice',true);
+  const w=WH();
+  $('wh-on').checked=w.on;$('wh-box').hidden=!w.on;
+  if(document.activeElement!==$('wh-start')) $('wh-start').value=w.start;
+  if(document.activeElement!==$('wh-end')) $('wh-end').value=w.end;
+  const loc=lang==='th'?'th-TH':'en-GB',order=[1,2,3,4,5,6,0];
+  const dh=order.map(d=>`<button data-day="${d}" aria-pressed="${w.days.includes(d)}">${new Date(2024,0,7+d).toLocaleDateString(loc,{weekday:'short'})}</button>`).join('');
+  if($('wh-days').dataset.k!==dh){$('wh-days').innerHTML=dh;$('wh-days').dataset.k=dh;
+    $('wh-days').querySelectorAll('button').forEach(b=>b.onclick=()=>setWH(w=>{const d=+b.dataset.day;w.days=w.days.includes(d)?w.days.filter(x=>x!==d):[...w.days,d]}))}
+  $('eye-on').checked=LS.get('eye',true);
+  $('water-on').checked=LS.get('water',true);$('water-box').hidden=!LS.get('water',true);
+  $('water-min').value=LS.get('waterMin',60);
+}
+// ---------- weekly summary image (canvas, 1080x1080) ----------
+async function weekImage(){
+  await document.fonts?.ready;
+  const c=document.createElement('canvas');c.width=c.height=1080;const g=c.getContext('2d');
+  const F='"IBM Plex Sans Thai",system-ui,sans-serif',stats=LS.get('stats',{}),now=Date.now(),loc=lang==='th'?'th-TH':'en-GB';
+  const bg=g.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,'#eef3ec');bg.addColorStop(1,'#d6e6dc');g.fillStyle=bg;g.fillRect(0,0,1080,1080);
+  g.fillStyle='#2f6f5e';g.beginPath();g.roundRect(80,80,96,96,24);g.fill();
+  g.strokeStyle='#fff';g.lineWidth=9;g.lineCap='round';g.beginPath();g.arc(128,108,1,0,7);g.stroke();
+  g.beginPath();g.moveTo(128,122);g.lineTo(128,146);g.moveTo(106,118);g.lineTo(128,128);g.lineTo(150,118);g.moveTo(128,146);g.lineTo(114,166);g.moveTo(128,146);g.lineTo(142,166);g.stroke();
+  g.fillStyle='#1d2b25';g.font=`700 44px ${F}`;g.fillText('Stretch Break',200,125);
+  g.fillStyle='#53625b';g.font=`500 34px ${F}`;g.fillText(t('weekTitle'),200,172);
+  const days=[...Array(7)].map((_,i)=>{const d=now-(6-i)*864e5;return{d,n:stats[day(d)]||0}}),tot=days.reduce((a,x)=>a+x.n,0);
+  g.fillStyle='#2f6f5e';g.font=`700 190px ${F}`;g.fillText(String(tot),80,410);
+  const tw=g.measureText(String(tot)).width;g.fillStyle='#1d2b25';g.font=`600 52px ${F}`;g.fillText(t('rounds'),100+tw,405);
+  g.fillStyle='#53625b';g.font=`500 36px ${F}`;g.fillText(`${streak(stats,now)} ${t('dayStreak')}`,80,470);
+  const col={gold:'#e9b53c',silver:'#b9c2c9',bronze:'#c98552'},max=Math.max(5,...days.map(x=>x.n)),x0=80,bw=100,gap=32,base=880,H=320;
+  days.forEach((x,i)=>{
+    const h=Math.max(10,H*x.n/max),X=x0+i*(bw+gap);
+    g.fillStyle='rgba(47,111,94,.14)';g.beginPath();g.roundRect(X,base-H,bw,H,22);g.fill();
+    g.fillStyle='#2f6f5e';g.beginPath();g.roundRect(X,base-h,bw,h,22);g.fill();
+    const m=medalOf(x.n);if(m){g.fillStyle=col[m];g.beginPath();g.arc(X+bw/2,base-h-42,30,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=4;g.stroke()}
+    g.fillStyle='#1d2b25';g.font=`600 30px ${F}`;g.textAlign='center';g.fillText(new Date(x.d).toLocaleDateString(loc,{weekday:'short'}),X+bw/2,base+48);
+    g.fillStyle='#53625b';g.font=`500 26px ${F}`;g.fillText(String(x.n),X+bw/2,base+84);g.textAlign='left';
+  });
+  g.fillStyle='#53625b';g.font=`500 28px ${F}`;g.fillText('keng14.github.io/stretch-break',80,1030);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+let shareBlob=null;
+async function openShare(){
+  shareBlob=await weekImage();
+  $('share-img').src=URL.createObjectURL(shareBlob);$('share-img').alt=t('weekTitle');
+  $('share').classList.add('on');
+}
+async function doShare(){
+  const f=new File([shareBlob],'stretch-week.png',{type:'image/png'});
+  try{
+    if(navigator.canShare?.({files:[f]})) return await navigator.share({files:[f],title:'Stretch Break',text:t('weekTitle')});
+    const a=document.createElement('a');a.href=$('share-img').src;a.download='stretch-week.png';a.click();
+  }catch{} // cancelled or blocked: the image stays on screen to long-press and save
+}
 function schedule(ms){nextAt=Date.now()+ms;pausedLeft=null;LS.set('nextAt',nextAt);LS.set('pausedLeft',null);render()}
 function stopTimer(){if(nextAt!==null){pausedLeft=nextAt-Date.now();nextAt=null;LS.set('nextAt',null);LS.set('pausedLeft',pausedLeft)}render()}
 
+// Push a due reminder to the next work-hours start instead of firing it off hours.
+function dueNow(at,ms,set){
+  const now=Date.now();
+  if(at===null||now<at) return false;
+  if(!inWork(now)){const w=nextWorkStart(now);set(w?w+ms:null);return false}
+  return true;
+}
 setInterval(()=>{
-  if(nextAt!==null && !$('player').classList.contains('on') && Date.now()>=nextAt){nextAt=null;LS.set('nextAt',null);alertUser();startRoutine(false)}
+  const busy=$('player').classList.contains('on')||$('toast').classList.contains('on')||$('share').classList.contains('on');
+  const ms=intervalMin*60000;
+  if(!busy&&dueNow(nextAt,ms,v=>{nextAt=v;LS.set('nextAt',v)})){nextAt=null;LS.set('nextAt',null);alertUser('notifTitle','notifBody');startRoutine(false)}
+  else if(!busy&&nextAt!==null&&LS.get('eye',true)&&dueNow(LS.get('nextEye',null),EYE,v=>LS.set('nextEye',v))) showToast('eye');
+  else if(!busy&&nextAt!==null&&LS.get('water',true)&&dueNow(LS.get('nextWater',null),waterMs(),v=>LS.set('nextWater',v))) showToast('water');
   if(document.querySelector('#s-main.on')) render();
 },1000);
 
@@ -461,26 +631,57 @@ function beep(n=2){
     const s=ac.currentTime+i*.35;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.3,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.3);o.start(s);o.stop(s+.32)}
 }
 function askNotify(){if('Notification' in window && Notification.permission==='default') Notification.requestPermission().catch(()=>{})}
-function alertUser(){
-  beep(3);
+function alertUser(title,body,n=3){
+  beep(n);
   if(!('Notification' in window)||Notification.permission!=='granted'||!document.hidden) return;
-  const opts={body:t('notifBody'),icon:'icon-192.png',tag:'stretch'};
+  const opts={body:t(body),icon:'icon-192.png',tag:title};
   // Android Chrome only allows notifications via the service worker
-  if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification(t('notifTitle'),opts)).catch(()=>{});
-  else try{new Notification(t('notifTitle'),opts)}catch{}
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification(t(title),opts)).catch(()=>{});
+  else try{new Notification(t(title),opts)}catch{}
+}
+// ---------- voice guide (Web Speech; voices depend on the device) ----------
+function say(text,flush=true){
+  if(!LS.get('voice',true)||!('speechSynthesis' in window)) return;
+  if(flush) speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text),code=lang==='th'?'th-TH':'en-US';
+  u.lang=code;u.rate=lang==='th'?1:.95;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(code.slice(0,2)));
+  if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+// ---------- eye + water reminders ----------
+const EYE=20*60000, waterMs=()=>LS.get('waterMin',60)*60000;
+let toastKind=null,toastTick=null;
+function showToast(kind){
+  toastKind=kind;const eye=kind==='eye';
+  $('toast-ic').setAttribute('href',eye?'#i-eye':'#i-drop');
+  $('toast-title').textContent=t(eye?'eyeTitle':'waterTitle');
+  $('toast-body').textContent=t(eye?'eyeBody':'waterBody');
+  $('toast-ok').textContent=t('ok');
+  $('toast').classList.add('on');
+  alertUser(eye?'eyeTitle':'waterTitle',eye?'eyeBody':'waterBody',2);
+  say(t(eye?'eyeTitle':'waterTitle')+'. '+t(eye?'eyeBody':'waterBody'));
+  clearInterval(toastTick);
+  if(eye){let n=20;$('toast-ok').textContent=n;toastTick=setInterval(()=>{if(--n<=0){beep(1);say(t('ok'));closeToast()}else $('toast-ok').textContent=n},1000)}
+}
+function closeToast(){
+  clearInterval(toastTick);$('toast').classList.remove('on');
+  if(toastKind==='eye') LS.set('nextEye',Date.now()+EYE);
+  if(toastKind==='water') LS.set('nextWater',Date.now()+waterMs());
+  toastKind=null;
 }
 
 // ---------- player ----------
 let P=null; // {list, steps, idx, left, paused, tick}
 function startRoutine(full){
-  const list = full? POSES : roundPoses(rot);
+  const list = full? POSES.filter(p=>areas().includes(p.a)) : roundPoses(rot,areas());
   if(!full){rot++;LS.set('rot',rot)}
   P={list,steps:steps(list),idx:0,paused:false};
   $('player').classList.add('on');
   setPauseBtn();
   keepAwake(true);
   loadStep();
-  P.tick=setInterval(()=>{if(P.paused)return;P.left-=1;if(P.left<=0)next();else paint()},1000);
+  P.tick=setInterval(()=>{if(P.paused)return;P.left-=1;if(P.left<=0)next();else{paint();if(P.left<=3)say(String(P.left),false)}},1000);
 }
 function loadStep(){
   const s=P.steps[P.idx],p=s.p;
@@ -492,6 +693,7 @@ function loadStep(){
   $('p-desc').textContent=p[lang][1]+(p.reps?' · '+t('reps',{n:p.reps}):'');
   $('p-side').textContent=s.side?t(s.side):'';
   $('p-count').textContent=t('of',{a:s.i+1,b:P.list.length});
+  say(p[lang][0]+(s.side?', '+t(s.side):'')+'. '+p[lang][1]);
   paint();
 }
 function setPauseBtn(){const pz=P&&P.paused;$('p-pause-tx').textContent=t(pz?'cont':'pause');$('p-pause-ic').setAttribute('href',pz?'#i-play':'#i-pause')}
@@ -520,6 +722,8 @@ function finish(completed){
     LS.set('stats',stats);
     const won=medalOf(stats[k])!==before&&medalOf(stats[k]);
     $('p-name').textContent=t('done');$('p-desc').textContent=won?t('got',{m:t(won)}):'';
+    say(t('done')+(won?' '+t('got',{m:t(won)}):''));
+    LS.set('nextEye',Date.now()+EYE); // a stretch break also rests the eyes
     if(won){$('p-medal').classList.add('on');$('p-medal').querySelector('svg').setAttribute('class','medal m-'+won);beep(4);navigator.vibrate?.([80,60,160])}$('p-side').textContent='';$('p-clock').textContent='✓';$('p-arc').style.strokeDashoffset=0;$('p-prog').style.width='100%';
     setTimeout(closePlayer,won?3200:1500);
   } else closePlayer();
@@ -539,12 +743,13 @@ $('how-go').onclick=()=>{LS.set('seenHow',true);show('s-main');render()};
 $('btn-help').onclick=()=>show('s-how');
 $('btn-lang').onclick=()=>{lang=lang==='th'?'en':'th';LS.set('lang',lang);applyLang()};
 $('btn-toggle').onclick=()=>{
-  unlockAudio();askNotify();
+  unlockAudio();askNotify();say('');
+  const on=nextAt===null;LS.set('nextEye',on?Date.now()+EYE:null);LS.set('nextWater',on?Date.now()+waterMs():null);
   if(nextAt!==null){LS.set('auto',false);stopTimer()}
   else{LS.set('auto',true);schedule(pausedLeft??intervalMin*60000)}
 };
-$('btn-now').onclick=()=>{unlockAudio();startRoutine(false)};
-$('btn-full').onclick=()=>{unlockAudio();startRoutine(true)};
+$('btn-now').onclick=()=>{unlockAudio();say('');startRoutine(false)};
+$('btn-full').onclick=()=>{unlockAudio();say('');startRoutine(true)};
 $('interval').onchange=e=>{
   if(e.target.value==='') return render();
   const v=Math.round(+e.target.value);
@@ -554,6 +759,23 @@ $('interval').onchange=e=>{
 $('cal-prev').onclick=()=>{calM=Math.min(calM+1,12);render()};
 $('cal-next').onclick=()=>{calM=Math.max(calM-1,0);render()};
 $('sound').onchange=e=>LS.set('sound',e.target.checked);
+$('voice').onchange=e=>{LS.set('voice',e.target.checked);if(e.target.checked)say(t('voice'))};
+document.querySelectorAll('#areas button').forEach(b=>b.onclick=()=>{
+  const a=+b.dataset.area,cur=areas(),nx=cur.includes(a)?cur.filter(x=>x!==a):[...cur,a].sort();
+  if(nx.length) {LS.set('areas',nx);rot=0;LS.set('rot',0)} // keep at least one area
+  renderSettings();
+});
+const setWH=f=>{const w=WH();f(w);LS.set('wh',w);render()};
+$('wh-on').onchange=e=>setWH(w=>w.on=e.target.checked);
+$('wh-start').onchange=e=>e.target.value&&setWH(w=>w.start=e.target.value);
+$('wh-end').onchange=e=>e.target.value&&setWH(w=>w.end=e.target.value);
+$('eye-on').onchange=e=>{LS.set('eye',e.target.checked);LS.set('nextEye',nextAt!==null?Date.now()+EYE:null)};
+$('water-on').onchange=e=>{LS.set('water',e.target.checked);LS.set('nextWater',nextAt!==null?Date.now()+waterMs():null);renderSettings()};
+$('water-min').onchange=e=>{LS.set('waterMin',+e.target.value);if(nextAt!==null)LS.set('nextWater',Date.now()+waterMs())};
+$('toast-ok').onclick=()=>{speechSynthesis?.cancel();closeToast()};
+$('btn-share').onclick=openShare;
+$('share-close').onclick=()=>$('share').classList.remove('on');
+$('share-go').onclick=doShare;
 $('p-pause').onclick=()=>{if(!P||P.done)return;P.paused=!P.paused;setPauseBtn()};
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{$('interval').value=b.dataset.min;$('interval').onchange({target:$('interval')})});
 $('p-skip').onclick=()=>next();
@@ -565,6 +787,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P)finish(false)});
   const ok=(c,m)=>{if(!c)console.error('selfTest failed:',m)};
   const all=new Set();[0,1,2].forEach(r=>roundPoses(r).forEach(p=>all.add(p)));
   ok(all.size===9,'3 rounds cover all 9 poses');
+  {const w=roundPoses(0,[2]),w1=roundPoses(1,[2]);ok(w.every(p=>p.a===2)&&new Set(w).size===3&&w1.every(p=>p.a===2),'wrist-only rounds');}
+  {const nw=new Set([0,1,2].flatMap(r=>roundPoses(r,[0,2])));ok(nw.size===6&&[...nw].every(p=>p.a!==1),'neck+wrist rounds cover 6');}
+  {const w={on:true,start:'09:00',end:'18:00',days:[1,2,3,4,5]},mon10=new Date(2026,11,7,10,0).getTime(),sat10=new Date(2026,11,12,10,0).getTime(),fri19=new Date(2026,11,11,19,0).getTime();
+   ok(inWork(mon10,w)&&!inWork(sat10,w)&&!inWork(fri19,w),'work hours window');
+   ok(nextWorkStart(fri19,w)===new Date(2026,11,14,9,0).getTime(),'next start skips weekend');
+   ok(inWork(new Date(2026,11,7,23,0).getTime(),{on:true,start:'22:00',end:'06:00',days:[1]}),'overnight shift');}
   ok(roundPoses(0).map(p=>p.a).join()==='0,1,2','round has neck,back,wrist');
   ok(steps(roundPoses(0)).length===3+roundPoses(0).filter(p=>p.sides).length,'sided poses split');
   ok(weekCount({[day(Date.now())]:2,[day(Date.now()-6*864e5)]:1,[day(Date.now()-7*864e5)]:5},Date.now())===3,'week window');
