@@ -138,24 +138,28 @@ function build() {
   hair.scale.set(.95, 1.05, 1.05); hair.rotation.x = -.62;
   part(new T.SphereGeometry(.07, 20, 12), M.hair, head, 0, .07, .06).scale.set(1.3, .45, .7); // fringe
 
-  for (const s of [-1, 1]) {
+  const legs = [-1, 1].map(s => {
     const hip = joint(pelvis, .095 * s, 0, .02);
     part(new T.CapsuleGeometry(.072, .3, 8, 18), M.pants, hip, 0, 0, .2).rotation.x = PI / 2;
     const knee = joint(hip, 0, 0, .4);
     part(new T.SphereGeometry(.066, 16, 12), M.pants, knee);
     part(new T.CapsuleGeometry(.056, .32, 8, 18), M.pants, knee, 0, -.21, 0);
-    part(new T.CapsuleGeometry(.046, .13, 8, 14), M.shoe, knee, 0, -.425, .05).rotation.x = PI / 2;
-    part(new T.BoxGeometry(.09, .016, .21), M.sole, knee, 0, -.462, .05);
-  }
+    const ankle = joint(knee, 0, -.43, 0);
+    part(new T.CapsuleGeometry(.046, .13, 8, 14), M.shoe, ankle, 0, 0, .05).rotation.x = PI / 2;
+    part(new T.BoxGeometry(.09, .016, .21), M.sole, ankle, 0, -.035, .05);
+    return { hip, knee, ankle };
+  });
   const L = buildArm(chest, -1, M), R = buildArm(chest, 1, M);
-  return { pelvis, spine, chest, neck, head, L, R };
+  return { pelvis, spine, chest, neck, head, L, R, legs };
 }
 
 function rest() {
   J.spine.rotation.set(0, 0, 0); J.chest.rotation.set(0, 0, 0); J.chest.position.y = .2; J.chest.scale.setScalar(1);
   J.neck.rotation.set(0, 0, 0); J.neck.position.z = 0; J.head.rotation.set(0, 0, 0);
+  J.pelvis.position.set(0, .56, 0); J.pelvis.rotation.set(0, 0, 0);
+  for (const l of J.legs) { l.hip.rotation.set(0, 0, 0); l.knee.rotation.set(0, 0, 0); l.ankle.rotation.set(0, 0, 0); }
   for (const [a, s] of [[J.L, -1], [J.R, 1]]) {
-    a.shoulder.rotation.set(-.15, 0, .12 * s); a.elbow.rotation.set(-.9, 0, 0);
+    a.shoulder.position.set(.19 * s, .19, 0); a.shoulder.rotation.set(-.15, 0, .12 * s); a.elbow.rotation.set(-.9, 0, 0);
     a.hand.rotation.set(0, PI / 2 * s, 0); a.fingers.forEach(f => f.rotation.set(-.3, 0, 0));
   }
 }
@@ -189,7 +193,68 @@ const POSES = {
       a.thumb.rotation.x = -1.2 * c;
     }
   } },
+  // --- added poses ---
+  roll: { cam: [2.2, 1.4, 2.2, .9], f(k, t) {
+    const c = t * PI * .9; // one slow backward circle per ~2.2 s
+    for (const a of [J.L, J.R]) { a.shoulder.position.y = .19 + Math.sin(c) * .035; a.shoulder.position.z = Math.cos(c) * .035; a.shoulder.rotation.x = -.15 + Math.cos(c) * .12; }
+  } },
+  levator: { cam: FRONT, f(k, t, s) {
+    J.neck.rotation.set(.45 * k, -.55 * k * s, .2 * k * s); // nose toward the opposite armpit
+    const A = s > 0 ? J.L : J.R; A.shoulder.rotation.set(-2.6, 0, -.6 * s); A.elbow.rotation.x = -2.1; A.hand.rotation.x = .6;
+  } },
+  chest: { cam: [2.2, 1.35, 1.9, .85], f(k) {
+    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(lerp(.2, .75, k), 0, .2 * sg); a.elbow.rotation.set(-.35, 0, 0); }
+    J.chest.rotation.x = -.22 * k; J.neck.rotation.x = -.15 * k;
+  } },
+  cat: { cam: [2.6, 1.25, 1.2, .85], f(k, t) {
+    const c = Math.sin(t * PI * .5); // round (+) and arch (-) every 4 s
+    J.spine.rotation.x = .3 * c; J.chest.rotation.x = .25 * c; J.neck.rotation.x = .3 * c;
+    for (const a of [J.L, J.R]) { a.shoulder.rotation.x = -.7; a.elbow.rotation.x = -.6; }
+  } },
+  sideBend: { cam: [0.6, 1.4, 3.2, .95], f(k, t, s) {
+    const A = s > 0 ? J.R : J.L; // raised arm; body bends toward the other side
+    A.shoulder.rotation.set(-.1, 0, lerp(.12, 2.9, Math.max(k, .5)) * s); A.elbow.rotation.x = -.15;
+    J.spine.rotation.z = .3 * k * s; J.chest.rotation.z = .15 * k * s;
+  } },
+  standExt: { cam: [2.6, 1.35, 3.2, 1.0], f(k) {
+    stand(); J.spine.rotation.x = -.3 * k; J.chest.rotation.x = -.1 * k; J.neck.rotation.x = -.1 * k;
+    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(.35, 0, .55 * sg); a.elbow.rotation.set(-1.4, 0, -.9 * sg); } // hands on hips
+  } },
+  prayer: { cam: [1.4, 1.3, 1.9, .95], f(k) {
+    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) {
+      // palms pressed together in front of the chest, lowered as k rises
+      a.shoulder.rotation.set(lerp(-.45, -.15, k), 0, .2 * sg); a.elbow.rotation.set(lerp(-2.1, -1.6, k), 0, -.85 * sg);
+      a.hand.rotation.set(lerp(.9, 1.4, k), 0, -.6 * sg); a.fingers.forEach(f => f.rotation.x = 0);
+    }
+  } },
+  wristRoll: { cam: ARMS, f(k, t) {
+    const c = t * PI * (t % 8 < 4 ? 1 : -1); // switch direction every 4 s
+    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-1.1, 0, -.15 * sg); a.elbow.rotation.x = -.75; a.hand.rotation.set(Math.cos(c) * .6, 0, Math.sin(c) * .6); }
+  } },
+  thumb: { cam: ARMS, f(k, t, s) {
+    const A = s > 0 ? J.R : J.L;
+    A.shoulder.rotation.set(-1.35, 0, 0); A.elbow.rotation.x = -.2;
+    A.thumb.rotation.x = -1.5; A.fingers.forEach(f => f.rotation.x = -2.3); // thumb tucked under fingers
+    A.hand.rotation.set(0, 0, .75 * k * s); // tilt wrist toward the little finger
+  } },
+  figure4: { cam: [1.9, 1.3, 2.6, .75], f(k, t, s) {
+    const l = J.legs[s > 0 ? 1 : 0];
+    l.hip.rotation.set(-.35, -.75 * s, 0); l.knee.rotation.set(.9, 0, 0); l.ankle.rotation.set(-.3, 0, 0); // ankle rests on the other knee
+    J.spine.rotation.x = .35 * k; J.chest.rotation.x = .1 * k;
+    for (const a of [J.L, J.R]) { a.shoulder.rotation.x = -.7; a.elbow.rotation.x = -.9; }
+  } },
+  tiptoe: { cam: [2.6, 1.3, 3.3, 1.0], f(k, t) {
+    const c = (1 - Math.cos(t * PI)) / 2; // up and down every 2 s
+    stand(.06 * c);
+    for (const l of J.legs) l.ankle.rotation.x = .55 * c;
+    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-.1, 0, .2 * sg); a.elbow.rotation.x = -.1; }
+  } },
 };
+// Standing in front of the chair: thighs down, shins down, pelvis raised.
+function stand(lift = 0) {
+  J.pelvis.position.set(0, .93 + lift, .45);
+  for (const l of J.legs) { l.hip.rotation.x = PI / 2; l.knee.rotation.x = -PI / 2; }
+}
 // Stretching arm straight forward, other hand pulls the fingers back.
 function wrist(k, s, palmUp) {
   const A = s > 0 ? J.R : J.L, B = s > 0 ? J.L : J.R;
@@ -211,11 +276,11 @@ function size() {
 // Ease every joint toward its target so pose changes glide instead of snapping.
 function blend(dt) {
   const a = cur ? 1 - Math.exp(-dt * 7) : 1;
-  cur = cur || ANIM.map(o => [o.rotation.x, o.rotation.y, o.rotation.z, o.position.z]);
+  cur = cur || ANIM.map(o => [o.rotation.x, o.rotation.y, o.rotation.z, o.position.z, o.position.y]);
   ANIM.forEach((o, i) => {
     const c = cur[i], r = o.rotation;
-    c[0] = lerp(c[0], r.x, a); c[1] = lerp(c[1], r.y, a); c[2] = lerp(c[2], r.z, a); c[3] = lerp(c[3], o.position.z, a);
-    r.set(c[0], c[1], c[2]); o.position.z = c[3];
+    c[0] = lerp(c[0], r.x, a); c[1] = lerp(c[1], r.y, a); c[2] = lerp(c[2], r.z, a); c[3] = lerp(c[3], o.position.z, a); c[4] = lerp(c[4], o.position.y, a);
+    r.set(c[0], c[1], c[2]); o.position.z = c[3]; o.position.y = c[4];
   });
 }
 
@@ -266,7 +331,7 @@ export function init() {
 
 
   J = build();
-  ANIM = [J.spine, J.chest, J.neck, J.head, ...[J.L, J.R].flatMap(a => [a.shoulder, a.elbow, a.hand, a.thumb, ...a.fingers])];
+  ANIM = [J.pelvis, ...J.legs.flatMap(l => [l.hip, l.knee, l.ankle]), J.spine, J.chest, J.neck, J.head, ...[J.L, J.R].flatMap(a => [a.shoulder, a.elbow, a.hand, a.thumb, ...a.fingers])];
 
   // Drag sideways to turn the view; vertical swipes still scroll the page (touch-action: pan-y).
   const cv = renderer.domElement;

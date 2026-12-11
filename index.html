@@ -271,6 +271,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <button data-area="0" aria-pressed="true" data-t="neck"></button>
       <button data-area="1" aria-pressed="true" data-t="back"></button>
       <button data-area="2" aria-pressed="true" data-t="wrist"></button>
+      <button data-area="3" aria-pressed="true" data-t="legs"></button>
     </div>
     <label class="switch"><span data-t="sound"></span><input type="checkbox" id="sound" role="switch"></label>
     <label class="switch"><span data-t="voice"></span><input type="checkbox" id="voice" role="switch"></label>
@@ -361,7 +362,7 @@ const T = {
     pause:'หยุด',cont:'ต่อ',skip:'ข้ามท่า',stop:'จบ',
     of:'ท่า {a} จาก {b}',left:'ข้างซ้าย',right:'ข้างขวา',done:'เยี่ยมมาก!',
     reps:'{n} ครั้ง',notifTitle:'ได้เวลายืดเหยียดแล้ว',notifBody:'ลุกมายืดคอ หลัง ข้อมือ 1 นาทีกัน',
-    focus:'เน้นส่วนที่ปวด',neck:'คอ',back:'หลังและไหล่',wrist:'ข้อมือ',voice:'เสียงบรรยายนำท่า',
+    focus:'เน้นส่วนที่ปวด',neck:'คอและบ่า',back:'หลังและอก',wrist:'ข้อมือและมือ',legs:'สะโพกและขา',voice:'เสียงบรรยายนำท่า',
     workHours:'เตือนเฉพาะเวลาทำงาน',workHint:'ไม่เตือนตอนพักหรือวันหยุด',from:'เวลาเริ่ม',to:'เวลาเลิก',
     eye:'พักสายตา 20-20-20',eyeHint:'ทุก 20 นาที มองไกล 6 เมตร 20 วินาที',
     water:'เตือนดื่มน้ำ',waterHint:'จิบน้ำสักแก้วระหว่างวัน',
@@ -387,7 +388,7 @@ const T = {
     pause:'Pause',cont:'Resume',skip:'Skip',stop:'Finish',
     of:'Pose {a} of {b}',left:'Left side',right:'Right side',done:'Great job!',
     reps:'{n} reps',notifTitle:'Time to stretch',notifBody:'Take 1 minute for your neck, back and wrists.',
-    focus:'Focus on',neck:'Neck',back:'Back & shoulders',wrist:'Wrists',voice:'Voice guide',
+    focus:'Focus on',neck:'Neck & shoulders',back:'Back & chest',wrist:'Wrists & hands',legs:'Hips & legs',voice:'Voice guide',
     workHours:'Only during work hours',workHint:'No reminders on breaks or days off',from:'Start time',to:'End time',
     eye:'20-20-20 eye break',eyeHint:'Every 20 min, look 20 ft (6 m) away for 20 s',
     water:'Water reminder',waterHint:'Sip a glass of water through the day',
@@ -408,6 +409,17 @@ const POSES = [
   {a:2,anim:'bendDown',sec:15,sides:1,th:['ยืดหลังข้อมือ','เหยียดแขน คว่ำมือ ใช้อีกมือดึงนิ้วลง'],en:['Wrist extensor stretch','Arm straight, palm down, pull fingers down']},
   {a:2,anim:'bendUp',sec:15,sides:1,th:['ยืดข้อมือด้านใน','เหยียดแขน หงายมือ ใช้อีกมือดึงนิ้วลง'],en:['Wrist flexor stretch','Arm straight, palm up, pull fingers down']},
   {a:2,anim:'fist',sec:20,reps:10,th:['กำ แบ มือ','กำแน่นแล้วกางนิ้วให้สุด'],en:['Fist and spread','Make a tight fist, then spread fingers wide']},
+  {a:0,anim:'roll',sec:20,reps:10,th:['หมุนไหล่','หมุนไหล่ไปข้างหลังช้าๆ'],en:['Shoulder rolls','Roll your shoulders backward slowly']},
+  {a:0,anim:'levator',sec:15,sides:1,th:['ยืดบ่าบน','ก้มหน้าเฉียงมองรักแร้ ใช้มือช่วยกดศีรษะเบาๆ'],en:['Upper shoulder stretch','Look down toward your armpit, gently press your head with your hand']},
+  {a:1,anim:'chest',sec:20,th:['เปิดอก','ประสานมือไว้หลังเอว แล้วยืดอกขึ้น'],en:['Chest opener','Clasp your hands behind your lower back and lift your chest']},
+  {a:1,anim:'cat',sec:20,reps:6,th:['โค้งหลังแบบแมว','นั่งแล้วสลับโก่งหลังกับแอ่นหลังช้าๆ'],en:['Seated cat-cow','Slowly alternate rounding and arching your back']},
+  {a:1,anim:'sideBend',sec:15,sides:1,th:['เอียงตัวด้านข้าง','ยกแขนข้างหนึ่งขึ้น แล้วเอนตัวไปอีกฝั่ง'],en:['Side bend','Raise one arm and lean toward the other side']},
+  {a:1,anim:'standExt',sec:15,reps:5,th:['ยืนแอ่นหลัง','ลุกขึ้นยืน เท้าสะเอว แล้วแอ่นหลังเบาๆ แก้หลังล่างตึง'],en:['Standing back bend','Stand up, hands on hips, and gently arch back to ease the lower back']},
+  {a:2,anim:'prayer',sec:20,th:['พนมมือ','ประกบมือตรงหน้าอก แล้วค่อยๆ ลดมือลงจนรู้สึกตึง'],en:['Prayer stretch','Press your palms together at your chest, then lower them until you feel a stretch']},
+  {a:2,anim:'wristRoll',sec:20,th:['หมุนข้อมือ','หมุนข้อมือวน 10 วินาที แล้วสลับทิศ'],en:['Wrist circles','Circle your wrists for 10 seconds, then switch direction']},
+  {a:2,anim:'thumb',sec:15,sides:1,th:['ยืดนิ้วโป้ง','กำนิ้วโป้งไว้ในมือ แล้วเอียงข้อมือลงทางนิ้วก้อย'],en:['Thumb stretch','Tuck your thumb into your fist, then tilt your wrist down toward the little finger']},
+  {a:3,anim:'figure4',sec:20,sides:1,th:['ยืดสะโพก','นั่งไขว่ห้างแบบเลข 4 หลังตรง แล้วโน้มตัวไปข้างหน้า'],en:['Figure-4 hip stretch','Rest one ankle on the other knee, keep your back straight and lean forward']},
+  {a:3,anim:'tiptoe',sec:20,reps:15,th:['เขย่งปลายเท้า','ยืนตรง เขย่งปลายเท้าขึ้นลงช้าๆ ช่วยให้เลือดที่ขาไหลเวียน'],en:['Calf raises','Stand tall and rise onto your toes, then lower slowly to get blood moving in your legs']},
 ];
 
 // Simple line figures (viewBox 0 0 120 120). Animated part carries class + inline animation.
@@ -415,7 +427,10 @@ const POSES = [
 const SEAT = '<rect class="s chair" x="40" y="50" width="40" height="44" rx="6"/>';
 const BODY = '<path class="s" d="M60 52v38M60 90l-14 4v16M60 90l14 4v16"/>';
 const SIDE = '<path class="s chair" d="M42 70v40M42 92h36v18"/><path class="s" d="M60 52v40M60 92h18v18"/>';
+// shortcut: no-WebGL fallback reuses the nearest older line drawing for newer poses; draw dedicated ones if fallback use turns out common.
+const FIG_ALIAS={roll:'squeeze',levator:'tilt',chest:'squeeze',cat:'twist',sideBend:'tilt',standExt:'reach',prayer:'bendUp',wristRoll:'fist',thumb:'bendDown',figure4:'twist',tiptoe:'reach'};
 function fig(anim){
+  anim=FIG_ALIAS[anim]||anim;
   const A = (k,o='60px 52px',d='4s') => `style="transform-origin:${o};animation:${k} ${d} ease-in-out infinite"`;
   const head = '<circle class="h" cx="60" cy="38" r="12"/>';
   switch(anim){
@@ -469,11 +484,12 @@ function applyLang(){
 // ---------- pure helpers (checked in selfTest) ----------
 // next 3-pose round: one per area, rotating
 // Interleave poses of the chosen areas, then take the next 3 in turn: rounds vary and stay balanced.
-function roundPoses(r,areas=[0,1,2]){
-  const L=[0,1,2].flatMap(j=>areas.map(a=>POSES.filter(p=>p.a===a)[j]));
+function roundPoses(r,areas=[0,1,2,3]){
+  const by=areas.map(a=>POSES.filter(p=>p.a===a)),n=Math.max(...by.map(x=>x.length));
+  const L=[...Array(n)].flatMap((_,j)=>by.map(x=>x[j]).filter(Boolean));
   return [0,1,2].map(i=>L[(r*3+i)%L.length]);
 }
-const areas=()=>LS.get('areas',[0,1,2]);
+const areas=()=>LS.get('areas',[0,1,2,3]);
 // Work hours: days are 0 (Sun) to 6 (Sat); end before start means an overnight shift.
 const WH=()=>LS.get('wh',{on:false,start:'09:00',end:'18:00',days:[1,2,3,4,5]});
 const hm=x=>{const [h,m]=x.split(':').map(Number);return h*60+m};
@@ -785,10 +801,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P)finish(false)});
 // ---------- self-check (runs once at load, logs only on failure) ----------
 (function selfTest(){
   const ok=(c,m)=>{if(!c)console.error('selfTest failed:',m)};
-  const all=new Set();[0,1,2].forEach(r=>roundPoses(r).forEach(p=>all.add(p)));
-  ok(all.size===9,'3 rounds cover all 9 poses');
+  const all=new Set();for(let r=0;r<Math.ceil(POSES.length/3);r++)roundPoses(r).forEach(p=>all.add(p));
+  ok(all.size===POSES.length,'rounds cover every pose');
+  ok(roundPoses(0,[0,1,2]).map(p=>p.anim).join()==='tilt,twist,bendDown','first round unchanged for old users');
   {const w=roundPoses(0,[2]),w1=roundPoses(1,[2]);ok(w.every(p=>p.a===2)&&new Set(w).size===3&&w1.every(p=>p.a===2),'wrist-only rounds');}
-  {const nw=new Set([0,1,2].flatMap(r=>roundPoses(r,[0,2])));ok(nw.size===6&&[...nw].every(p=>p.a!==1),'neck+wrist rounds cover 6');}
+  {const k=POSES.filter(p=>p.a===0||p.a===2).length,nw=new Set([...Array(Math.ceil(k/3))].flatMap((_,r)=>roundPoses(r,[0,2])));ok(nw.size===k&&[...nw].every(p=>p.a===0||p.a===2),'neck+wrist rounds cover their poses');}
+  {const l=roundPoses(0,[3]);ok(l.every(p=>p.a===3),'legs-only round');}
+  ok(POSES.every(p=>p.th&&p.en&&p.sec>0),'pose data complete');
   {const w={on:true,start:'09:00',end:'18:00',days:[1,2,3,4,5]},mon10=new Date(2026,11,7,10,0).getTime(),sat10=new Date(2026,11,12,10,0).getTime(),fri19=new Date(2026,11,11,19,0).getTime();
    ok(inWork(mon10,w)&&!inWork(sat10,w)&&!inWork(fri19,w),'work hours window');
    ok(nextWorkStart(fri19,w)===new Date(2026,11,14,9,0).getTime(),'next start skips weekend');
@@ -803,6 +822,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P)finish(false)});
 })();
 
 // ---------- boot ----------
+if(!LS.get('areasV2',false)){const a=areas();if(!a.includes(3))LS.set('areas',[...a,3]);LS.set('areasV2',true)} // new hips/legs area on for existing users
 if(lang){applyLang();show(LS.get('seenHow',false)?'s-main':'s-how')} else show('s-lang');
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
