@@ -112,6 +112,7 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
 .p-count{font-weight:600;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 #p-fig{position:relative;flex:1 1 44vh;min-height:220px;max-height:560px;border-radius:var(--r);background:radial-gradient(60% 70% at 50% 40%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
 #p-fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#p-fig img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:var(--r);background:var(--card)}
 .side{position:absolute;z-index:1;top:12px;left:12px;padding:4px 12px;border-radius:999px;background:var(--clay);color:#fff;font-weight:600;font-size:.9rem}
 .side:empty{display:none}
 .p-info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center}
@@ -664,9 +665,24 @@ function alertUser(title,body,n=3){
   if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification(t(title),opts)).catch(()=>{});
   else try{new Notification(t(title),opts)}catch{}
 }
-// ---------- voice guide (Web Speech; voices depend on the device) ----------
-function say(text,flush=true){
-  if(!LS.get('voice',true)||!('speechSynthesis' in window)) return;
+// ---------- voice guide: recorded clips in audio/<lang>/<clip>.mp3 if present, else Web Speech ----------
+// One shared element so iOS keeps it unlocked after the first tap. Missing files are remembered per page load.
+const voiceEl=new Audio(),noClip=new Set();let clipQ=[];
+function playClips(clips,fallback){
+  voiceEl.pause();clipQ=clips.filter(Boolean).map(c=>`audio/${lang}/${c}.mp3`);let played=false;
+  const nx=()=>{const u=clipQ.shift();if(!u)return;
+    if(noClip.has(u)){if(played)return nx();clipQ=[];return fallback?.()}
+    voiceEl.onended=nx;voiceEl.onerror=()=>{noClip.add(u);if(played)return nx();clipQ=[];fallback?.()};
+    voiceEl.src=u;voiceEl.play().then(()=>played=true).catch(()=>{})};
+  nx();
+}
+function say(text,flush=true,clips){
+  if(!LS.get('voice',true)) return;
+  if(clips){if('speechSynthesis' in window)speechSynthesis.cancel();return playClips(clips,text&&(()=>speak(text,true)))}
+  speak(text,flush);
+}
+function speak(text,flush){
+  if(!('speechSynthesis' in window)) return;
   if(flush) speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text),code=lang==='th'?'th-TH':'en-US';
   u.lang=code;u.rate=lang==='th'?1:.95;
@@ -685,9 +701,9 @@ function showToast(kind){
   $('toast-ok').textContent=t('ok');
   $('toast').classList.add('on');
   alertUser(eye?'eyeTitle':'waterTitle',eye?'eyeBody':'waterBody',2);
-  say(t(eye?'eyeTitle':'waterTitle')+'. '+t(eye?'eyeBody':'waterBody'));
+  say(t(eye?'eyeTitle':'waterTitle')+'. '+t(eye?'eyeBody':'waterBody'),true,[kind]);
   clearInterval(toastTick);
-  if(eye){let n=20;$('toast-ok').textContent=n;toastTick=setInterval(()=>{if(--n<=0){beep(1);say(t('ok'));closeToast()}else $('toast-ok').textContent=n},1000)}
+  if(eye){let n=20;$('toast-ok').textContent=n;toastTick=setInterval(()=>{if(--n<=0){beep(1);say(t('ok'),true,['eye-done']);closeToast()}else $('toast-ok').textContent=n},1000)}
 }
 function closeToast(){
   clearInterval(toastTick);$('toast').classList.remove('on');
@@ -706,20 +722,27 @@ function startRoutine(full){
   setPauseBtn();
   keepAwake(true);
   loadStep();
-  P.tick=setInterval(()=>{if(P.paused)return;P.left-=1;if(P.left<=0)next();else{paint();if(P.left<=3)say(String(P.left),false)}},1000);
+  P.tick=setInterval(()=>{if(P.paused)return;P.left-=1;if(P.left<=0)next();else{paint();const s=P.steps[P.idx].p;if(P.left<=3)say(String(P.left),false,['count-'+P.left]);else if(P.left===Math.floor(s.sec/2))say('',true,[s.anim+'-hold'])}},1000);
 }
 function loadStep(){
   const s=P.steps[P.idx],p=s.p;
   P.left=p.sec;
   stage();
   $('p-fig').querySelector('svg.fig')?.remove();
+  photo(p.anim,s.side);
   if(!has3D) $('p-fig').insertAdjacentHTML('beforeend',`<svg class="fig" viewBox="0 0 120 120" aria-hidden="true" style="${s.side==='right'?'transform:scaleX(-1)':''}">${fig(p.anim)}</svg>`);
   $('p-name').textContent=p[lang][0];
   $('p-desc').textContent=p[lang][1]+(p.reps?' · '+t('reps',{n:p.reps}):'');
   $('p-side').textContent=s.side?t(s.side):'';
   $('p-count').textContent=t('of',{a:s.i+1,b:P.list.length});
-  say(p[lang][0]+(s.side?', '+t(s.side):'')+'. '+p[lang][1]);
+  say(p[lang][0]+(s.side?', '+t(s.side):'')+'. '+p[lang][1],true,[P.idx?'next':'start',s.side,p.anim]);
   paint();
+}
+// Real photo in img/<pose>.jpg covers the 3D figure when present; the other side is shown mirrored.
+function photo(id,side){
+  const f=$('p-fig');let im=f.querySelector('img.photo');
+  if(!im){im=document.createElement('img');im.className='photo';im.alt='';im.onload=()=>im.hidden=false;im.onerror=()=>im.hidden=true;f.append(im)}
+  im.hidden=true;im.style.transform=side==='right'?'scaleX(-1)':'';im.src=`img/${id}.jpg`;
 }
 function setPauseBtn(){const pz=P&&P.paused;$('p-pause-tx').textContent=t(pz?'cont':'pause');$('p-pause-ic').setAttribute('href',pz?'#i-play':'#i-pause')}
 function paint(){$('p-clock').textContent=P.left;$('p-arc').style.strokeDashoffset=276.5*(1-P.left/P.steps[P.idx].p.sec);$('p-prog').style.width=(100*(P.idx+1-P.left/P.steps[P.idx].p.sec)/P.steps.length)+'%'}
@@ -747,7 +770,7 @@ function finish(completed){
     LS.set('stats',stats);
     const won=medalOf(stats[k])!==before&&medalOf(stats[k]);
     $('p-name').textContent=t('done');$('p-desc').textContent=won?t('got',{m:t(won)}):'';
-    say(t('done')+(won?' '+t('got',{m:t(won)}):''));
+    say(t('done')+(won?' '+t('got',{m:t(won)}):''),true,['done',won&&'medal-'+won]);
     LS.set('nextEye',Date.now()+EYE); // a stretch break also rests the eyes
     if(won){$('p-medal').classList.add('on');$('p-medal').querySelector('svg').setAttribute('class','medal m-'+won);beep(4);navigator.vibrate?.([80,60,160])}$('p-side').textContent='';$('p-clock').textContent='✓';$('p-arc').style.strokeDashoffset=0;$('p-prog').style.width='100%';
     setTimeout(closePlayer,won?3200:1500);
@@ -784,7 +807,7 @@ $('interval').onchange=e=>{
 $('cal-prev').onclick=()=>{calM=Math.min(calM+1,12);render()};
 $('cal-next').onclick=()=>{calM=Math.max(calM-1,0);render()};
 $('sound').onchange=e=>LS.set('sound',e.target.checked);
-$('voice').onchange=e=>{LS.set('voice',e.target.checked);if(e.target.checked)say(t('voice'))};
+$('voice').onchange=e=>{LS.set('voice',e.target.checked);if(e.target.checked)say(t('voice'),true,['voice-on'])};
 document.querySelectorAll('#areas button').forEach(b=>b.onclick=()=>{
   const a=+b.dataset.area,cur=areas(),nx=cur.includes(a)?cur.filter(x=>x!==a):[...cur,a].sort();
   if(nx.length) {LS.set('areas',nx);rot=0;LS.set('rot',0)} // keep at least one area
