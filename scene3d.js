@@ -65,7 +65,7 @@ function buildHand(parent, m, s) {
 
 function buildArm(chest, s, M) {
   const shoulder = joint(chest, .19 * s, .19, 0);
-  part(new T.SphereGeometry(.066, 24, 18), M.shirt, shoulder).scale.set(1, .9, 1);
+  part(new T.SphereGeometry(.058, 24, 18), M.shirt, shoulder).scale.set(1, .85, 1);
   part(new T.CapsuleGeometry(.054, .17, 8, 18), M.shirt, shoulder, 0, -.1, 0); // short sleeve
   part(new T.CapsuleGeometry(.044, .2, 8, 16), M.skin, shoulder, 0, -.17, 0);
   const elbow = joint(shoulder, 0, -.27, 0);
@@ -128,9 +128,10 @@ function build() {
   part(new T.SphereGeometry(.085, 32, 24), M.skin, head, 0, -.05, .025).scale.set(.95, .8, .95); // jaw and chin
   part(new T.CapsuleGeometry(.013, .025, 6, 10), M.skin, head, 0, -.008, .11).rotation.x = .25; // nose
   part(new T.CapsuleGeometry(.006, .03, 4, 8), M.lip, head, 0, -.058, .095).rotation.z = PI / 2;
+  const eyes = joint(head, 0, .02, 0);
   for (const s of [-1, 1]) {
-    part(new T.SphereGeometry(.016, 16, 12), M.white, head, .036 * s, .02, .094);
-    part(new T.SphereGeometry(.0095, 12, 10), M.eye, head, .036 * s, .02, .106);
+    part(new T.SphereGeometry(.016, 16, 12), M.white, eyes, .036 * s, 0, .094);
+    part(new T.SphereGeometry(.0095, 12, 10), M.eye, eyes, .036 * s, 0, .106);
     part(new T.CapsuleGeometry(.005, .028, 4, 8), M.hair, head, .037 * s, .05, .1).rotation.z = PI / 2 + .15 * s;
     part(new T.SphereGeometry(.026, 14, 12), M.skin, head, .104 * s, 0, -.005).scale.set(.45, 1, .75);
   }
@@ -150,7 +151,7 @@ function build() {
     return { hip, knee, ankle };
   });
   const L = buildArm(chest, -1, M), R = buildArm(chest, 1, M);
-  return { pelvis, spine, chest, neck, head, L, R, legs };
+  return { pelvis, spine, chest, neck, head, eyes, L, R, legs };
 }
 
 function rest() {
@@ -220,18 +221,18 @@ const POSES = {
     stand(); J.spine.rotation.x = -.3 * k; J.chest.rotation.x = -.1 * k; J.neck.rotation.x = -.1 * k;
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(.35, 0, .55 * sg); a.elbow.rotation.set(-1.4, 0, -.9 * sg); } // hands on hips
   } },
-  prayer: { cam: [1.4, 1.3, 1.9, .95], f(k) {
+  prayer: { cam: [.55, .12, .8], focus: () => J.chest, f(k) {
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) {
       // palms pressed together in front of the chest, lowered as k rises
-      a.shoulder.rotation.set(lerp(-.45, -.15, k), 0, .2 * sg); a.elbow.rotation.set(lerp(-2.1, -1.6, k), 0, -.85 * sg);
-      a.hand.rotation.set(lerp(.9, 1.4, k), 0, -.6 * sg); a.fingers.forEach(f => f.rotation.x = 0);
+      a.shoulder.rotation.set(lerp(-.6, -.25, k), 0, lerp(-.1, -.15, k) * sg); a.elbow.rotation.set(lerp(-2.1, -1.65, k), 0, lerp(-.6, -.5, k) * sg);
+      a.hand.rotation.set(-1.2, PI / 2 * sg, 0); a.fingers.forEach(f => f.rotation.x = 0); // fingers up, palms facing
     }
   } },
   wristRoll: { cam: ARMS, f(k, t) {
     const c = t * PI * (t % 8 < 4 ? 1 : -1); // switch direction every 4 s
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-1.1, 0, -.15 * sg); a.elbow.rotation.x = -.75; a.hand.rotation.set(Math.cos(c) * .6, 0, Math.sin(c) * .6); }
   } },
-  thumb: { cam: ARMS, f(k, t, s) {
+  thumb: { cam: [.45, .18, .55], focus: s => (s > 0 ? J.R : J.L).hand, f(k, t, s) {
     const A = s > 0 ? J.R : J.L;
     A.shoulder.rotation.set(-1.35, 0, 0); A.elbow.rotation.x = -.2;
     A.thumb.rotation.x = -1.5; A.fingers.forEach(f => f.rotation.x = -2.3); // thumb tucked under fingers
@@ -250,6 +251,29 @@ const POSES = {
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-.1, 0, .2 * sg); a.elbow.rotation.x = -.1; }
   } },
 };
+// Glowing spots on the body part each pose works, so the target is obvious at a glance.
+const HL = {
+  tilt: () => [J.neck], look: () => [J.neck], tuck: () => [J.neck], levator: () => [J.neck],
+  roll: () => [J.L.shoulder, J.R.shoulder], reach: () => [J.chest], squeeze: () => [J.chest], chest: () => [J.chest],
+  twist: () => [J.spine], cat: () => [J.spine], sideBend: () => [J.spine], standExt: () => [J.spine],
+  bendDown: s => [(s > 0 ? J.R : J.L).hand], bendUp: s => [(s > 0 ? J.R : J.L).hand], thumb: s => [(s > 0 ? J.R : J.L).hand],
+  fist: () => [J.L.hand, J.R.hand], prayer: () => [J.L.hand, J.R.hand], wristRoll: () => [J.L.hand, J.R.hand],
+  figure4: s => [J.legs[s > 0 ? 1 : 0].hip], tiptoe: () => J.legs.map(l => l.ankle),
+};
+let glows = [];
+function makeGlows() {
+  const map = tex((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); }, 1, 64);
+  glows = [0, 1].map(() => { const g = new T.Sprite(new T.SpriteMaterial({ map, color: 0xff8a5c, transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })); g.scale.setScalar(.24); g.renderOrder = 9; return g; });
+}
+function glow(t, k) {
+  const targets = HL[pose]?.(side) || [];
+  glows.forEach((g, i) => {
+    const o = targets[i];
+    if (!o) { g.visible = false; return; }
+    if (g.parent !== o) { o.add(g); g.position.set(0, o.isGroup && (o === J.L.hand || o === J.R.hand) ? -.05 : 0, 0); }
+    g.visible = true; g.material.opacity = (.35 + .25 * Math.sin(t * 4)) * (.4 + .6 * k);
+  });
+}
 // Standing in front of the chair: thighs down, shins down, pelvis raised.
 function stand(lift = 0) {
   J.pelvis.position.set(0, .93 + lift, .45);
@@ -284,23 +308,43 @@ function blend(dt) {
   });
 }
 
+// Drop resolution, then shadow detail, when frames come in slow (older phones).
+let ema = 16, slow = 0, tier = 0;
+function adapt(dt) {
+  if (dt <= 0 || dt > 500) return;
+  ema = ema * .95 + dt * .05;
+  const budget = mobile ? (pose === 'idle' ? 90 : 45) : 30;
+  slow = ema > budget ? slow + 1 : Math.max(0, slow - 1);
+  if (slow > 40 && tier < 2) {
+    tier++; slow = 0;
+    if (tier === 1) renderer.setPixelRatio(1);
+    if (tier === 2) { keyLight.shadow.mapSize.setScalar(256); keyLight.shadow.map?.dispose(); keyLight.shadow.map = null; keyLight.shadow.blurSamples = 6; }
+    size();
+  }
+}
 function frame(now = performance.now()) {
   raf = requestAnimationFrame(frame);
   if (document.hidden || !visible || !host || !host.isConnected || !host.offsetParent) { last = now; return; }
-  if (mobile && now - last < 31) return; // ~30 fps on phones saves battery
+  if (mobile && now - last < (pose === 'idle' ? 66 : 31)) return; // phones: 30 fps in a routine, 15 fps while idle
+  adapt(now - last);
   const t = clock.getElapsedTime();
   rest();
   const P = POSES[pose] || POSES.idle;
   const k = reduced.matches ? 1 : hold((t % 4) / 4);
   P.f(pose === 'idle' ? 0 : k, reduced.matches ? 0 : t, side);
   if (!reduced.matches) J.chest.scale.y *= 1 + Math.sin(t * 1.7) * .01;
+  J.eyes.scale.y = (performance.now() / 1000) % 4.3 < .13 ? .1 : 1; // blink
+  glow(t, k);
   blend(Math.min(.1, (now - last) / 1000));
   const [x, y, z, ly] = P.cam;
   if (!drag && now - releasedAt > 2500) yawGoal *= .96; // drift back to the coach's best angle
   yaw = lerp(yaw, yawGoal, .15);
   const fit = Math.max(1, Math.pow(.95 / camera.aspect, .7)); // back off on tall phone screens
   const gx = x * (pose === 'tuck' ? 1 : side >= 0 ? 1 : -1) * fit, gz = z * fit, c = Math.cos(yaw), sn = Math.sin(yaw);
-  camGoal.pos.set(gx * c + gz * sn, y + (fit - 1) * .3, gz * c - gx * sn); camGoal.look.set(0, ly, 0);
+  if (P.focus) { // close-up: camera offset from the joint that matters (hands, chest)
+    P.focus(side).getWorldPosition(camGoal.look);
+    camGoal.pos.set(camGoal.look.x + gx * c + gz * sn, camGoal.look.y + y * fit, camGoal.look.z + gz * c - gx * sn);
+  } else { camGoal.pos.set(gx * c + gz * sn, y + (fit - 1) * .3, gz * c - gx * sn); camGoal.look.set(0, ly, 0); }
   camera.position.lerp(camGoal.pos, .08); camLook.lerp(camGoal.look, .08); camera.lookAt(camLook);
   renderer.render(scene, camera);
   last = now;
@@ -331,6 +375,7 @@ export function init() {
 
 
   J = build();
+  makeGlows();
   ANIM = [J.pelvis, ...J.legs.flatMap(l => [l.hip, l.knee, l.ankle]), J.spine, J.chest, J.neck, J.head, ...[J.L, J.R].flatMap(a => [a.shoulder, a.elbow, a.hand, a.thumb, ...a.fingers])];
 
   // Drag sideways to turn the view; vertical swipes still scroll the page (touch-action: pan-y).

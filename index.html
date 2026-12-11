@@ -99,7 +99,11 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
   .stage{height:420px}
 }
 /* player */
-#player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;overflow:auto}
+#player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;overflow:auto;overscroll-behavior:contain}
+.more summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:44px}
+.more summary::-webkit-details-marker{display:none}
+.more summary .i{transition:transform .2s}.more[open] summary .i{transform:rotate(90deg)}
+.more[open] summary{margin-bottom:6px}
 #player.on{display:block;animation:fade .3s ease-out}
 #player main{gap:12px;max-width:720px}
 .p-top{display:flex;align-items:center;gap:12px}
@@ -277,7 +281,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <label class="switch"><span data-t="voice"></span><input type="checkbox" id="voice" role="switch"></label>
     <button id="btn-full"><svg class="i"><use href="#i-list"/></svg><span data-t="full"></span></button>
   </div>
-  <div class="card settings">
+  <details class="card settings more" id="more">
+    <summary><span><b data-t="moreSet"></b><br><span class="label" data-t="moreHint"></span></span><svg class="i"><use href="#i-right"/></svg></summary>
     <label class="switch"><span><b data-t="workHours"></b><br><span class="label" data-t="workHint"></span></span><input type="checkbox" id="wh-on" role="switch"></label>
     <div class="sub" id="wh-box">
       <div class="times"><input type="time" id="wh-start" data-al="from"><span>–</span><input type="time" id="wh-end" data-al="to"></div>
@@ -288,7 +293,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <div class="sub" id="water-box">
       <label class="switch"><span data-t="every"></span><select class="pick" id="water-min"><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option></select></label>
     </div>
-  </div>
+  </details>
   <div class="card">
     <div class="today-medal">
       <svg class="medal m-none" id="medal-today" aria-hidden="true"><use href="#i-medal"/></svg>
@@ -363,7 +368,7 @@ const T = {
     of:'ท่า {a} จาก {b}',left:'ข้างซ้าย',right:'ข้างขวา',done:'เยี่ยมมาก!',
     reps:'{n} ครั้ง',notifTitle:'ได้เวลายืดเหยียดแล้ว',notifBody:'ลุกมายืดคอ หลัง ข้อมือ 1 นาทีกัน',
     focus:'เน้นส่วนที่ปวด',neck:'คอและบ่า',back:'หลังและอก',wrist:'ข้อมือและมือ',legs:'สะโพกและขา',voice:'เสียงบรรยายนำท่า',
-    workHours:'เตือนเฉพาะเวลาทำงาน',workHint:'ไม่เตือนตอนพักหรือวันหยุด',from:'เวลาเริ่ม',to:'เวลาเลิก',
+    moreSet:'ตั้งค่าเพิ่มเติม',moreHint:'เวลางาน · พักสายตา · ดื่มน้ำ',workHours:'เตือนเฉพาะเวลาทำงาน',workHint:'ไม่เตือนตอนพักหรือวันหยุด',from:'เวลาเริ่ม',to:'เวลาเลิก',
     eye:'พักสายตา 20-20-20',eyeHint:'ทุก 20 นาที มองไกล 6 เมตร 20 วินาที',
     water:'เตือนดื่มน้ำ',waterHint:'จิบน้ำสักแก้วระหว่างวัน',
     eyeTitle:'พักสายตา 20 วินาที',eyeBody:'มองไปไกลๆ ประมาณ 6 เมตร',waterTitle:'ได้เวลาดื่มน้ำ',waterBody:'ดื่มน้ำสักแก้ว ร่างกายจะสดชื่นขึ้น',
@@ -389,7 +394,7 @@ const T = {
     of:'Pose {a} of {b}',left:'Left side',right:'Right side',done:'Great job!',
     reps:'{n} reps',notifTitle:'Time to stretch',notifBody:'Take 1 minute for your neck, back and wrists.',
     focus:'Focus on',neck:'Neck & shoulders',back:'Back & chest',wrist:'Wrists & hands',legs:'Hips & legs',voice:'Voice guide',
-    workHours:'Only during work hours',workHint:'No reminders on breaks or days off',from:'Start time',to:'End time',
+    moreSet:'More settings',moreHint:'Work hours · eye breaks · water',workHours:'Only during work hours',workHint:'No reminders on breaks or days off',from:'Start time',to:'End time',
     eye:'20-20-20 eye break',eyeHint:'Every 20 min, look 20 ft (6 m) away for 20 s',
     water:'Water reminder',waterHint:'Sip a glass of water through the day',
     eyeTitle:'Rest your eyes for 20 seconds',eyeBody:'Look at something about 20 feet (6 m) away',waterTitle:'Time for water',waterBody:'Drink a glass of water to stay fresh',
@@ -781,6 +786,7 @@ document.querySelectorAll('#areas button').forEach(b=>b.onclick=()=>{
   if(nx.length) {LS.set('areas',nx);rot=0;LS.set('rot',0)} // keep at least one area
   renderSettings();
 });
+$('more').open=matchMedia('(min-width:900px)').matches; // phones: collapsed to keep the page short
 const setWH=f=>{const w=WH();f(w);LS.set('wh',w);render()};
 $('wh-on').onchange=e=>setWH(w=>w.on=e.target.checked);
 $('wh-start').onchange=e=>e.target.value&&setWH(w=>w.start=e.target.value);
