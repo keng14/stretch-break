@@ -79,6 +79,7 @@ header.top button{min-height:44px;padding:6px 12px;font-size:.92rem;white-space:
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .9s linear}
 .settings{display:flex;flex-direction:column;gap:14px}
+.more:not([open]){gap:0}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr);gap:8px}
 .seg button{min-height:48px;padding:6px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -262,7 +263,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     </div>
   </div>
   <div class="side-col">
-  <div class="card settings">
+  <details class="card settings more" id="sec-remind">
+    <summary><span><b data-t="secRemind"></b><br><span class="label" data-t="secRemindHint"></span></span><svg class="i"><use href="#i-right"/></svg></summary>
     <span class="label" data-t="every"></span>
     <div class="seg" id="seg">
       <button data-min="30" aria-pressed="false">30</button>
@@ -280,8 +282,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <label class="switch"><span data-t="sound"></span><input type="checkbox" id="sound" role="switch"></label>
     <label class="switch"><span data-t="voice"></span><input type="checkbox" id="voice" role="switch"></label>
     <button id="btn-full"><svg class="i"><use href="#i-list"/></svg><span data-t="full"></span></button>
-  </div>
-  <details class="card settings more" id="more">
+  </details>
+  <details class="card settings more" id="sec-more">
     <summary><span><b data-t="moreSet"></b><br><span class="label" data-t="moreHint"></span></span><svg class="i"><use href="#i-right"/></svg></summary>
     <label class="switch"><span><b data-t="workHours"></b><br><span class="label" data-t="workHint"></span></span><input type="checkbox" id="wh-on" role="switch"></label>
     <div class="sub" id="wh-box">
@@ -294,7 +296,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <label class="switch"><span data-t="every"></span><select class="pick" id="water-min"><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option></select></label>
     </div>
   </details>
-  <div class="card">
+  <details class="card more" id="sec-medal">
+    <summary><span><b data-t="secMedal"></b><br><span class="label" data-t="secMedalHint"></span></span><svg class="i"><use href="#i-right"/></svg></summary>
     <div class="today-medal">
       <svg class="medal m-none" id="medal-today" aria-hidden="true"><use href="#i-medal"/></svg>
       <div><b id="medal-name"></b><span id="medal-next"></span><div class="bar"><i id="medal-bar"></i></div></div>
@@ -306,8 +309,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     </div>
     <div class="shelf" id="shelf"></div>
     <button id="btn-share" style="width:100%;margin-top:14px"><svg class="i"><use href="#i-share"/></svg><span data-t="shareWeek"></span></button>
-  </div>
-  <div class="card">
+  </details>
+  <details class="card more" id="sec-cal">
+    <summary><span><b data-t="secCal"></b><br><span class="label" data-t="secCalHint"></span></span><svg class="i"><use href="#i-right"/></svg></summary>
     <div class="cal-head">
       <button class="ghost" id="cal-prev" data-al="prevMonth"><svg class="i"><use href="#i-left"/></svg></button>
       <h2 id="cal-title"></h2>
@@ -315,7 +319,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     </div>
     <div class="cal-grid" id="cal"></div>
     <div class="legend" id="legend"></div>
-  </div>
+  </details>
   <p class="fine"><svg class="i"><use href="#i-heart"/></svg><span data-t="disclaimer"></span></p>
   </div>
 </main></section>
@@ -368,7 +372,7 @@ const T = {
     of:'ท่า {a} จาก {b}',left:'ข้างซ้าย',right:'ข้างขวา',done:'เยี่ยมมาก!',
     reps:'{n} ครั้ง',notifTitle:'ได้เวลายืดเหยียดแล้ว',notifBody:'ลุกมายืดคอ หลัง ข้อมือ 1 นาทีกัน',
     focus:'เน้นส่วนที่ปวด',neck:'คอและบ่า',back:'หลังและอก',wrist:'ข้อมือและมือ',legs:'สะโพกและขา',voice:'เสียงบรรยายนำท่า',
-    moreSet:'ตั้งค่าเพิ่มเติม',moreHint:'เวลางาน · พักสายตา · ดื่มน้ำ',workHours:'เตือนเฉพาะเวลาทำงาน',workHint:'ไม่เตือนตอนพักหรือวันหยุด',from:'เวลาเริ่ม',to:'เวลาเลิก',
+    secRemind:'การเตือน',secRemindHint:'ความถี่ · ส่วนที่ปวด · เสียง',secMedal:'เหรียญและสถิติ',secMedalHint:'วันนี้ · 7 วัน · วันติดกัน',secCal:'ปฏิทิน',secCalHint:'ดูย้อนหลังรายเดือน',moreSet:'ตั้งค่าเพิ่มเติม',moreHint:'เวลางาน · พักสายตา · ดื่มน้ำ',workHours:'เตือนเฉพาะเวลาทำงาน',workHint:'ไม่เตือนตอนพักหรือวันหยุด',from:'เวลาเริ่ม',to:'เวลาเลิก',
     eye:'พักสายตา 20-20-20',eyeHint:'ทุก 20 นาที มองไกล 6 เมตร 20 วินาที',
     water:'เตือนดื่มน้ำ',waterHint:'จิบน้ำสักแก้วระหว่างวัน',
     eyeTitle:'พักสายตา 20 วินาที',eyeBody:'มองไปไกลๆ ประมาณ 6 เมตร',waterTitle:'ได้เวลาดื่มน้ำ',waterBody:'ดื่มน้ำสักแก้ว ร่างกายจะสดชื่นขึ้น',
@@ -394,7 +398,7 @@ const T = {
     of:'Pose {a} of {b}',left:'Left side',right:'Right side',done:'Great job!',
     reps:'{n} reps',notifTitle:'Time to stretch',notifBody:'Take 1 minute for your neck, back and wrists.',
     focus:'Focus on',neck:'Neck & shoulders',back:'Back & chest',wrist:'Wrists & hands',legs:'Hips & legs',voice:'Voice guide',
-    moreSet:'More settings',moreHint:'Work hours · eye breaks · water',workHours:'Only during work hours',workHint:'No reminders on breaks or days off',from:'Start time',to:'End time',
+    secRemind:'Reminders',secRemindHint:'Interval · sore areas · sound',secMedal:'Medals & stats',secMedalHint:'Today · 7 days · streak',secCal:'Calendar',secCalHint:'Monthly history',moreSet:'More settings',moreHint:'Work hours · eye breaks · water',workHours:'Only during work hours',workHint:'No reminders on breaks or days off',from:'Start time',to:'End time',
     eye:'20-20-20 eye break',eyeHint:'Every 20 min, look 20 ft (6 m) away for 20 s',
     water:'Water reminder',waterHint:'Sip a glass of water through the day',
     eyeTitle:'Rest your eyes for 20 seconds',eyeBody:'Look at something about 20 feet (6 m) away',waterTitle:'Time for water',waterBody:'Drink a glass of water to stay fresh',
@@ -786,7 +790,12 @@ document.querySelectorAll('#areas button').forEach(b=>b.onclick=()=>{
   if(nx.length) {LS.set('areas',nx);rot=0;LS.set('rot',0)} // keep at least one area
   renderSettings();
 });
-$('more').open=matchMedia('(min-width:900px)').matches; // phones: collapsed to keep the page short
+// each section opens/closes on its own; remembered per section. Default: all open on wide screens, phones keep only reminders + medals open
+document.querySelectorAll('details.more').forEach(d=>{
+  const saved=LS.get('open.'+d.id,null);
+  d.open=saved!==null?saved:(matchMedia('(min-width:900px)').matches||d.id==='sec-remind'||d.id==='sec-medal');
+  d.ontoggle=()=>LS.set('open.'+d.id,d.open);
+});
 const setWH=f=>{const w=WH();f(w);LS.set('wh',w);render()};
 $('wh-on').onchange=e=>setWH(w=>w.on=e.target.checked);
 $('wh-start').onchange=e=>e.target.value&&setWH(w=>w.start=e.target.value);
