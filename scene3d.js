@@ -501,12 +501,13 @@ export function init() {
   return true;
 }
 
+// The coach faces the user like a mirror: "left side" is done with the coach's right arm, so it shows on the user's left.
 // Move the single canvas into a host element and show a pose.
 export function show(el, name = 'idle', s = 1) {
   if (!init()) return false;
   if (host !== el) { host = el; el.appendChild(renderer.domElement); size(); }
   if (name !== pose) clock.start();
-  pose = name; side = s === 'right' ? -1 : 1;
+  pose = name; side = s === 'right' ? 1 : -1;
   return true;
 }
-export function setPose(name, s) { pose = name; side = s === 'right' ? -1 : 1; clock.start(); }
+export function setPose(name, s) { pose = name; side = s === 'right' ? 1 : -1; clock.start(); }
