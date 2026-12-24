@@ -203,8 +203,14 @@ const POSES = {
     J.neck.rotation.set(.45 * k, -.55 * k * s, .2 * k * s); // nose toward the opposite armpit
     const A = s > 0 ? J.L : J.R; A.shoulder.rotation.set(-2.6, 0, -.6 * s); A.elbow.rotation.x = -2.1; A.hand.rotation.x = .6;
   } },
-  chest: { cam: [2.2, 1.35, 1.9, .85], f(k) {
-    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(lerp(.2, .75, k), 0, .2 * sg); a.elbow.rotation.set(-.35, 0, 0); }
+  chest: { cam: [2.5, 1.3, .3, .85], f(k) {
+    J.pelvis.position.z = .12; // sit forward so the hands clear the backrest
+    // hands clasped behind the lower back (angles fitted numerically to the body model)
+    const q = [[.849, -.434, -.884, -.075, .852, 1.507, .23, .137], [.377, -.526, -.25, .161, 1.111, -.562, -.455, -.548]], v = i => lerp(q[0][i], q[1][i], k);
+    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) {
+      a.shoulder.rotation.set(v(0), v(7) * sg, v(1) * sg); a.elbow.rotation.set(v(2), 0, v(3) * sg);
+      a.hand.rotation.set(v(4), v(5) * sg, v(6) * sg); a.fingers.forEach(f => f.rotation.set(-.6, 0, 0));
+    }
     J.chest.rotation.x = -.22 * k; J.neck.rotation.x = -.15 * k;
   } },
   cat: { cam: [2.6, 1.25, 1.2, .85], f(k, t) {
