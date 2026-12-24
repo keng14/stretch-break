@@ -161,7 +161,7 @@ function rest() {
   for (const l of J.legs) { l.hip.rotation.set(0, 0, 0); l.knee.rotation.set(0, 0, 0); l.ankle.rotation.set(0, 0, 0); }
   for (const [a, s] of [[J.L, -1], [J.R, 1]]) {
     a.shoulder.position.set(.19 * s, .19, 0); a.shoulder.rotation.set(-.15, 0, .12 * s); a.elbow.rotation.set(-.9, 0, 0);
-    a.hand.rotation.set(0, PI / 2 * s, 0); a.fingers.forEach(f => f.rotation.set(-.3, 0, 0));
+    a.hand.rotation.set(0, PI / 2 * s, 0); a.fingers.forEach(f => f.rotation.set(-.3, 0, 0)); a.thumb.rotation.set(0, 0, .6 * s);
   }
 }
 
@@ -184,14 +184,14 @@ const POSES = {
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(lerp(-.4, .45, k), 0, .35 * sg); a.elbow.rotation.x = -1.5; }
     J.chest.rotation.x = -.12 * k;
   } },
-  bendDown: { cam: ARMS, f(k, t, s) { wrist(k, s, false); } },
-  bendUp: { cam: ARMS, f(k, t, s) { wrist(k, s, true); } },
+  bendDown: { cam: [.75, .3, 1.05], focus: s => (s > 0 ? J.R : J.L).hand, f(k, t, s) { wrist(k, s, false); } },
+  bendUp: { cam: [.75, .3, 1.05], focus: s => (s > 0 ? J.R : J.L).hand, f(k, t, s) { wrist(k, s, true); } },
   fist: { cam: ARMS, f(k, t) {
     const c = (Math.sin(t * PI) + 1) / 2; // 2 s open/close cycle
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) {
       a.shoulder.rotation.set(-1.1, 0, -.15 * sg); a.elbow.rotation.x = -.75;
       a.fingers.forEach((f, i) => f.rotation.set(-2.2 * c, 0, (1 - c) * (i - 1.5) * .22 * sg));
-      a.thumb.rotation.x = -1.2 * c;
+      a.thumb.rotation.set(.522 * c, -.563 * sg * c, lerp(.6, -.146, c) * sg); // tuck like the thumb stretch
     }
   } },
   // --- added poses ---
@@ -221,22 +221,24 @@ const POSES = {
     stand(); J.spine.rotation.x = -.3 * k; J.chest.rotation.x = -.1 * k; J.neck.rotation.x = -.1 * k;
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(.35, 0, .55 * sg); a.elbow.rotation.set(-1.4, 0, -.9 * sg); } // hands on hips
   } },
-  prayer: { cam: [.55, .12, .8], focus: () => J.chest, f(k) {
+  prayer: { cam: [.7, .15, 1.2], focus: () => J.chest, f(k) {
+    // palms pressed together in front of the chest, lowered as k rises (angles fitted numerically to the body model)
+    const q = [[-.96, .035, -2.042, -1.998, -1.625, 2.71, -1.229], [-.93, -.186, -2.561, -2.541, -1.493, 2.314, -1.794]];
+    const v = i => lerp(q[0][i], q[1][i], k);
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) {
-      // palms pressed together in front of the chest, lowered as k rises
-      a.shoulder.rotation.set(lerp(-.6, -.25, k), 0, lerp(-.1, -.15, k) * sg); a.elbow.rotation.set(lerp(-2.1, -1.65, k), 0, lerp(-.6, -.5, k) * sg);
-      a.hand.rotation.set(-1.2, PI / 2 * sg, 0); a.fingers.forEach(f => f.rotation.x = 0); // fingers up, palms facing
+      a.shoulder.rotation.set(v(0), 0, v(1) * sg); a.elbow.rotation.set(v(2), 0, v(3) * sg);
+      a.hand.rotation.set(v(4), v(5) * sg, v(6) * sg); a.fingers.forEach(f => f.rotation.set(0, 0, 0));
     }
   } },
   wristRoll: { cam: ARMS, f(k, t) {
     const c = t * PI * (t % 8 < 4 ? 1 : -1); // switch direction every 4 s
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-1.1, 0, -.15 * sg); a.elbow.rotation.x = -.75; a.hand.rotation.set(Math.cos(c) * .6, 0, Math.sin(c) * .6); }
   } },
-  thumb: { cam: [.45, .18, .55], focus: s => (s > 0 ? J.R : J.L).hand, f(k, t, s) {
+  thumb: { cam: [.6, .25, .85], focus: s => (s > 0 ? J.R : J.L).hand, f(k, t, s) {
     const A = s > 0 ? J.R : J.L;
     A.shoulder.rotation.set(-1.35, 0, 0); A.elbow.rotation.x = -.2;
-    A.thumb.rotation.x = -1.5; A.fingers.forEach(f => f.rotation.x = -2.3); // thumb tucked under fingers
-    A.hand.rotation.set(0, 0, .75 * k * s); // tilt wrist toward the little finger
+    A.thumb.rotation.set(.522, -.563 * s, -.146 * s); A.fingers.forEach(f => f.rotation.x = -2.3); // thumb tucked under fingers (fitted to the body model)
+    A.hand.rotation.set(0, PI / 2 * s, .75 * k * s); // thumb up, then tilt the wrist toward the little finger
   } },
   figure4: { cam: [1.9, 1.3, 2.6, .75], f(k, t, s) {
     const l = J.legs[s > 0 ? 1 : 0];
@@ -270,7 +272,9 @@ function glow(t, k) {
   glows.forEach((g, i) => {
     const o = targets[i];
     if (!o) { g.visible = false; return; }
-    if (g.parent !== o) { o.add(g); g.position.set(0, o.isGroup && (o === J.L.hand || o === J.R.hand) ? -.05 : 0, 0); }
+    if (!g.parent) scene.add(g);
+    body(o).getWorldPosition(g.position);
+    if (o === J.L.hand || o === J.R.hand) g.position.add(_v.set(0, -.05, 0).applyQuaternion(o.getWorldQuaternion(_q))); // palm, not wrist
     g.visible = true; g.material.opacity = (.35 + .25 * Math.sin(t * 4)) * (.4 + .6 * k);
   });
 }
@@ -282,11 +286,113 @@ function stand(lift = 0) {
 // Stretching arm straight forward, other hand pulls the fingers back.
 function wrist(k, s, palmUp) {
   const A = s > 0 ? J.R : J.L, B = s > 0 ? J.L : J.R;
-  A.shoulder.rotation.set(-PI / 2, 0, 0); A.elbow.rotation.x = 0;
+  // helper-hand angles fitted numerically so it reaches the stretching hand's fingers
+  const q = palmUp ? [-.962, -.656, .239, .008, .255, -.881, -1.091, .17, .005, -.568] : [-.469, -1.189, .964, -.047, -.288, .051, .219, .507, .02, -.482];
+  A.shoulder.rotation.set(-PI / 2, q[8] * s, q[9] * s); A.elbow.rotation.x = 0;
   A.hand.rotation.set(0, palmUp ? PI : 0, 0);
   A.hand.rotation.x = 1.1 * k; // Y (palm) applies before X, so fingers bend floorward either way
   A.fingers.forEach(f => f.rotation.x = 0);
-  B.shoulder.rotation.set(-1.25, 0, .45 * s); B.elbow.rotation.x = -.7; B.hand.rotation.x = .9 * k;
+  B.shoulder.rotation.set(q[0], q[1] * s, q[2] * s); B.elbow.rotation.set(q[3], 0, q[4] * s); B.hand.rotation.set(q[5], q[6] * s, q[7] * s);
+}
+
+// ---------- realistic body: Quaternius UBC base character (CC0), driven by the mannequin joints above ----------
+// The mannequin stays as an invisible "driver". Each model bone copies its driver joint's orientation through a
+// fixed offset C found at the driver's zero pose (all joint rotations 0 = seated, arms down, palms facing back).
+let H = null;
+const body = o => (o && H?.focus.get(o)) || o; // driver joint -> matching bone of the realistic body // { bones: [{b, d, C, curl}], pelvis, oBind, map }
+const _q = new T.Quaternion(), _q2 = new T.Quaternion(), _v = new T.Vector3(), _v2 = new T.Vector3();
+function rigQuat(o, out) { o.getWorldQuaternion(out); return out.premultiply(_q2.copy(rig.quaternion).invert()); }
+function rigPos(o, out) { return rig.worldToLocal(o.getWorldPosition(out)); }
+function swing(from, to) { return new T.Quaternion().setFromUnitVectors(from.clone().normalize(), to.clone().normalize()); }
+function basis(a1, a2) { // orthonormal frame from a primary and a rough secondary direction
+  const x = a1.clone().normalize(), y = a2.clone().addScaledVector(x, -a2.dot(x)).normalize();
+  return new T.Matrix4().makeBasis(x, y, new T.Vector3().crossVectors(x, y));
+}
+async function loadHuman() {
+  const L = new T.GLTFLoader();
+  const [g, h] = await Promise.all(['assets/human.glb', 'assets/hair.glb'].map(u => L.loadAsync(new URL(u, import.meta.url).href)));
+  const model = g.scene, B = {};
+  model.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  h.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  rig.add(model); model.add(h.scene); rig.updateMatrixWorld(true);
+  // scale: leg length matches the driver (thigh .4 + shin .43)
+  const P = n => rigPos(B[n], new T.Vector3());
+  const leg = P('thigh_l').distanceTo(P('calf_l')) + P('calf_l').distanceTo(P('foot_l'));
+  model.scale.setScalar(.83 / leg); rig.updateMatrixWorld(true);
+  const hair = h.scene.children[0]; B.Head.attach(hair);
+  rig.updateMatrixWorld(true);
+  const bindQ = n => rigQuat(B[n], new T.Quaternion());
+  const dir = (a, b) => P(b).sub(P(a));
+  const bones = [], TZ = {};
+  const add = (n, d, tz, extra) => { TZ[n] = tz; bones.push({ b: B[n], d, C: tz.clone(), ...extra }); };
+  const DOWN = new T.Vector3(0, -1, 0), FWD = new T.Vector3(0, 0, 1);
+  add('pelvis', J.pelvis, bindQ('pelvis'));
+  add('spine_01', J.spine, bindQ('spine_01'));
+  add('spine_02', J.spine, bindQ('spine_02'), { mid: J.chest });
+  add('spine_03', J.chest, bindQ('spine_03'));
+  add('neck_01', J.neck, bindQ('neck_01'));
+  add('Head', J.head, bindQ('Head'));
+  for (const x of ['l', 'r']) {
+    // driver arm on the same screen side as this model arm
+    const side = Math.sign(P('upperarm_' + x).x), D = side < 0 ? J.L : J.R, leg = J.legs[side < 0 ? 0 : 1];
+    add('upperarm_' + x, D.shoulder, swing(dir('upperarm_' + x, 'lowerarm_' + x), DOWN).multiply(bindQ('upperarm_' + x)));
+    add('lowerarm_' + x, D.elbow, swing(dir('lowerarm_' + x, 'hand_' + x), DOWN).multiply(bindQ('lowerarm_' + x)));
+    // hand: fingers point down, index->pinky runs along -x on the driver's right (+x) side
+    const Fa = basis(dir('hand_' + x, 'middle_01_' + x), dir('index_01_' + x, 'pinky_01_' + x));
+    const Fb = basis(DOWN, new T.Vector3(-side, 0, 0));
+    const hq = new T.Quaternion().setFromRotationMatrix(Fb.multiply(Fa.transpose())).multiply(bindQ('hand_' + x));
+    add('hand_' + x, D.hand, hq);
+    const rel = n => hq.clone().multiply(bindQ('hand_' + x).invert()).multiply(bindQ(n)); // rigid with the hand at zero
+    ['index', 'middle', 'ring', 'pinky'].forEach((f, i) => {
+      const df = D.fingers[3 - i]; // driver finger 3 sits on the thumb side
+      for (let k = 1; k <= 3; k++) add(`${f}_0${k}_${x}`, df, rel(`${f}_0${k}_${x}`), { curl: k - 1 });
+    });
+    const tz0 = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), .6 * side).invert();
+    for (let k = 1; k <= 3; k++) add(`thumb_0${k}_${x}`, D.thumb, tz0.clone().multiply(rel(`thumb_0${k}_${x}`)));
+    add('thigh_' + x, leg.hip, swing(dir('thigh_' + x, 'calf_' + x), FWD).multiply(bindQ('thigh_' + x)));
+    add('calf_' + x, leg.knee, swing(dir('calf_' + x, 'foot_' + x), DOWN).multiply(bindQ('calf_' + x)));
+    add('foot_' + x, leg.ankle, bindQ('foot_' + x));
+  }
+  // walk order: parents first; unmapped bones (clavicles, toes, leaf ends) keep their bind rotation
+  const order = []; B.pelvis.parent.traverse(o => o.isBone && order.push(o));
+  const map = new Map(bones.map(x => [x.b, x]));
+  const hip = P('thigh_l').add(P('thigh_r')).multiplyScalar(.5);
+  H = { order, map, model, B, oBind: P('pelvis').sub(hip), hide: [], twist: ['l', 'r'].map(x => [B['lowerarm_' + x], B['hand_' + x]]) };
+  J.pelvis.traverse(o => { if (o.isMesh) { o.visible = false; H.hide.push(o); } }); // procedural body off
+  H.focus = new Map([[J.chest, B.spine_03], [J.neck, B.neck_01], [J.spine, B.spine_01], [J.L.hand, B[Math.sign(P('hand_l').x) < 0 ? 'hand_l' : 'hand_r']], [J.R.hand, B[Math.sign(P('hand_l').x) < 0 ? 'hand_r' : 'hand_l']],
+    [J.L.shoulder, B[Math.sign(P('hand_l').x) < 0 ? 'upperarm_l' : 'upperarm_r']], [J.R.shoulder, B[Math.sign(P('hand_l').x) < 0 ? 'upperarm_r' : 'upperarm_l']],
+    ...J.legs.map((l, i) => [l.hip, B[(i === 0) === (Math.sign(P('thigh_l').x) < 0) ? 'thigh_l' : 'thigh_r']]), ...J.legs.map((l, i) => [l.ankle, B[(i === 0) === (Math.sign(P('foot_l').x) < 0) ? 'foot_l' : 'foot_r']])]);
+}
+const _pw = new T.Quaternion(), _wq = new T.Quaternion(), _dq = new T.Quaternion(), _cq = new T.Quaternion(), WQ = new Map();
+function drive() {
+  if (!H) return;
+  rig.updateMatrixWorld(true);
+  WQ.clear();
+  for (const b of H.order) {
+    const m = H.map.get(b), pw = WQ.get(b.parent) || b.parent.getWorldQuaternion(new T.Quaternion());
+    let w;
+    if (m) { // world = driver world * extra finger curl * C   (C was measured rig-relative at the zero pose)
+      m.d.getWorldQuaternion(_dq);
+      if (m.mid) _dq.slerp(m.mid.getWorldQuaternion(_cq), .5);
+      for (let i = 0; i < (m.curl || 0); i++) _dq.multiply(m.d.quaternion);
+      w = _dq.clone().multiply(m.C);
+      b.quaternion.copy(pw).invert().multiply(w);
+    } else w = pw.clone().multiply(b.quaternion);
+    WQ.set(b, w);
+  }
+  // share wrist twist with the forearm, as real forearms rotate (avoids a "candy wrapper" wrist)
+  for (const [lo, hd] of H.twist) {
+    const ax = _v.copy(hd.position).normalize(), r = hd.quaternion;
+    const tw = _q.set(r.x, r.y, r.z, r.w), d = ax.x * r.x + ax.y * r.y + ax.z * r.z;
+    tw.set(ax.x * d, ax.y * d, ax.z * d, r.w).normalize(); // twist part of the wrist rotation about the forearm
+    const half = _q2.identity().slerp(tw, .6);
+    lo.quaternion.multiply(half); hd.quaternion.premultiply(half.invert());
+  }
+  // pelvis follows the driver's hip centre
+  J.pelvis.localToWorld(_v.set(0, 0, .02));
+  _v.add(_v2.copy(H.oBind).applyQuaternion(J.pelvis.getWorldQuaternion(_q)));
+  H.B.pelvis.parent.updateWorldMatrix(true, false);
+  H.B.pelvis.position.copy(H.B.pelvis.parent.worldToLocal(_v));
 }
 
 function size() {
@@ -334,15 +440,16 @@ function frame(now = performance.now()) {
   P.f(pose === 'idle' ? 0 : k, reduced.matches ? 0 : t, side);
   if (!reduced.matches) J.chest.scale.y *= 1 + Math.sin(t * 1.7) * .01;
   J.eyes.scale.y = (performance.now() / 1000) % 4.3 < .13 ? .1 : 1; // blink
-  glow(t, k);
   blend(Math.min(.1, (now - last) / 1000));
+  drive();
+  glow(t, k);
   const [x, y, z, ly] = P.cam;
   if (!drag && now - releasedAt > 2500) yawGoal *= .96; // drift back to the coach's best angle
   yaw = lerp(yaw, yawGoal, .15);
   const fit = Math.max(1, Math.pow(.95 / camera.aspect, .7)); // back off on tall phone screens
   const gx = x * (pose === 'tuck' ? 1 : side >= 0 ? 1 : -1) * fit, gz = z * fit, c = Math.cos(yaw), sn = Math.sin(yaw);
   if (P.focus) { // close-up: camera offset from the joint that matters (hands, chest)
-    P.focus(side).getWorldPosition(camGoal.look);
+    body(P.focus(side)).getWorldPosition(camGoal.look);
     camGoal.pos.set(camGoal.look.x + gx * c + gz * sn, camGoal.look.y + y * fit, camGoal.look.z + gz * c - gx * sn);
   } else { camGoal.pos.set(gx * c + gz * sn, y + (fit - 1) * .3, gz * c - gx * sn); camGoal.look.set(0, ly, 0); }
   camera.position.lerp(camGoal.pos, .08); camLook.lerp(camGoal.look, .08); camera.lookAt(camLook);
@@ -376,6 +483,7 @@ export function init() {
 
   J = build();
   makeGlows();
+  if (!navigator.connection?.saveData) loadHuman().catch(e => console.warn('3D body: using mannequin', e)); // ~0.55 MB; data saver keeps the light mannequin
   ANIM = [J.pelvis, ...J.legs.flatMap(l => [l.hip, l.knee, l.ankle]), J.spine, J.chest, J.neck, J.head, ...[J.L, J.R].flatMap(a => [a.shoulder, a.elbow, a.hand, a.thumb, ...a.fingers])];
 
   // Drag sideways to turn the view; vertical swipes still scroll the page (touch-action: pan-y).
