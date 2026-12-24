@@ -322,6 +322,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <div class="legend" id="legend"></div>
   </details>
   <p class="fine"><svg class="i"><use href="#i-heart"/></svg><span data-t="disclaimer"></span></p>
+  <p class="fine ver" id="ver"></p>
   </div>
 </main></section>
 <div id="toast" role="status" aria-live="polite"><div class="ti"><svg class="i"><use id="toast-ic" href="#i-eye"/></svg></div><div class="tx"><b id="toast-title"></b><span id="toast-body"></span></div><button class="pri" id="toast-ok"></button></div>
@@ -713,7 +714,7 @@ function closeToast(){
 }
 
 // ---------- player ----------
-let P=null; // {list, steps, idx, left, paused, tick}
+let P=null, updatePending=false; // {list, steps, idx, left, paused, tick}
 function startRoutine(full){
   const list = full? POSES.filter(p=>areas().includes(p.a)) : roundPoses(rot,areas());
   if(!full){rot++;LS.set('rot',rot)}
@@ -779,6 +780,7 @@ function finish(completed){
 function closePlayer(){
   if(!P) return;
   $('player').classList.remove('on');$('p-medal').classList.remove('on');P=null;keepAwake(false);stage();
+  if(updatePending) return location.reload();
   if(LS.get('auto',false)) schedule(intervalMin*60000); else render();
 }
 
@@ -860,9 +862,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P)finish(false)});
 })();
 
 // ---------- boot ----------
+const APP_VERSION='v14';$('ver').textContent='Stretch Break '+APP_VERSION;
 if(!LS.get('areasV2',false)){const a=areas();if(!a.includes(3))LS.set('areas',[...a,3]);LS.set('areasV2',true)} // new hips/legs area on for existing users
 if(lang){applyLang();show(LS.get('seenHow',false)?'s-main':'s-how')} else show('s-lang');
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// A new version takes over by itself: reload when it does (after a routine, never during one).
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if(P)updatePending=true;else location.reload()});
+}
 </script>
 </body>
 </html>
