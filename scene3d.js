@@ -161,7 +161,7 @@ function rest() {
   for (const l of J.legs) { l.hip.rotation.set(0, 0, 0); l.knee.rotation.set(0, 0, 0); l.ankle.rotation.set(0, 0, 0); }
   for (const [a, s] of [[J.L, -1], [J.R, 1]]) {
     a.shoulder.position.set(.19 * s, .19, 0); a.shoulder.rotation.set(-.15, 0, .12 * s); a.elbow.rotation.set(-.9, 0, 0);
-    a.hand.rotation.set(0, PI / 2 * s, 0); a.fingers.forEach(f => f.rotation.set(-.3, 0, 0)); a.thumb.rotation.set(0, 0, .6 * s);
+    a.hand.rotation.set(0, PI, 0); a.fingers.forEach(f => f.rotation.set(-.3, 0, 0)); a.thumb.rotation.set(0, 0, .6 * s); // palms down on the thighs (zero = palm forward)
   }
 }
 
@@ -177,7 +177,7 @@ const POSES = {
     for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-.35, 0, .15 * sg); a.elbow.rotation.set(-1.45, 0, -.95 * sg); } // forearms folded across the chest
   } },
   reach: { cam: FRONT, f(k) {
-    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(lerp(-.15, -2.95, k), 0, lerp(.12, -.18, k) * sg); a.elbow.rotation.x = lerp(-.9, -.05, k); a.hand.rotation.y = PI / 2 * sg * k; }
+    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(lerp(-.15, -2.95, k), 0, lerp(.12, -.18, k) * sg); a.elbow.rotation.x = lerp(-.9, -.05, k); a.hand.rotation.y = lerp(PI, -PI / 2 * sg, k); } // palms face each other overhead
     J.chest.position.y = .2 + .03 * k;
   } },
   squeeze: { cam: [2.4, 1.4, 1.9, .85], f(k) {
@@ -232,13 +232,13 @@ const POSES = {
   } },
   wristRoll: { cam: ARMS, f(k, t) {
     const c = t * PI * (t % 8 < 4 ? 1 : -1); // switch direction every 4 s
-    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-1.1, 0, -.15 * sg); a.elbow.rotation.x = -.75; a.hand.rotation.set(Math.cos(c) * .6, 0, Math.sin(c) * .6); }
+    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-1.1, 0, -.15 * sg); a.elbow.rotation.x = -.75; a.hand.rotation.set(Math.cos(c) * .6, PI, Math.sin(c) * .6); } // palms down
   } },
   thumb: { cam: [.6, .25, .85], focus: s => (s > 0 ? J.R : J.L).hand, f(k, t, s) {
     const A = s > 0 ? J.R : J.L;
     A.shoulder.rotation.set(-1.35, 0, 0); A.elbow.rotation.x = -.2;
     A.thumb.rotation.set(.522, -.563 * s, -.146 * s); A.fingers.forEach(f => f.rotation.x = -2.3); // thumb tucked under fingers (fitted to the body model)
-    A.hand.rotation.set(0, PI / 2 * s, .75 * k * s); // thumb up, then tilt the wrist toward the little finger
+    A.hand.rotation.set(0, -PI / 2 * s, -.75 * k * s); // thumb up, then tilt the wrist toward the little finger
   } },
   figure4: { cam: [1.9, 1.3, 2.6, .75], f(k, t, s) {
     const l = J.legs[s > 0 ? 1 : 0];
@@ -250,7 +250,7 @@ const POSES = {
     const c = (1 - Math.cos(t * PI)) / 2; // up and down every 2 s
     stand(.06 * c);
     for (const l of J.legs) l.ankle.rotation.x = .55 * c;
-    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-.1, 0, .2 * sg); a.elbow.rotation.x = -.1; }
+    for (const [a, sg] of [[J.L, -1], [J.R, 1]]) { a.shoulder.rotation.set(-.1, 0, .2 * sg); a.elbow.rotation.x = -.1; a.hand.rotation.y = -PI / 2 * sg; } // palms toward the thighs
   } },
 };
 // Glowing spots on the body part each pose works, so the target is obvious at a glance.
@@ -287,9 +287,9 @@ function stand(lift = 0) {
 function wrist(k, s, palmUp) {
   const A = s > 0 ? J.R : J.L, B = s > 0 ? J.L : J.R;
   // helper-hand angles fitted numerically so it reaches the stretching hand's fingers
-  const q = palmUp ? [-.962, -.656, .239, .008, .255, -.881, -1.091, .17, .005, -.568] : [-.469, -1.189, .964, -.047, -.288, .051, .219, .507, .02, -.482];
+  const q = palmUp ? [-.469, -1.189, .964, -.047, -.288, .051, .219, .507, .02, -.482] : [-.962, -.656, .239, .008, .255, -.881, -1.091, .17, .005, -.568];
   A.shoulder.rotation.set(-PI / 2, q[8] * s, q[9] * s); A.elbow.rotation.x = 0;
-  A.hand.rotation.set(0, palmUp ? PI : 0, 0);
+  A.hand.rotation.set(0, palmUp ? 0 : PI, 0); // arm forward + zero = palm up
   A.hand.rotation.x = 1.1 * k; // Y (palm) applies before X, so fingers bend floorward either way
   A.fingers.forEach(f => f.rotation.x = 0);
   B.shoulder.rotation.set(q[0], q[1] * s, q[2] * s); B.elbow.rotation.set(q[3], 0, q[4] * s); B.hand.rotation.set(q[5], q[6] * s, q[7] * s);
